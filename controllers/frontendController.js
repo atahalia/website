@@ -668,6 +668,28 @@ exports.moveIndex = async (req, res) => {
     const tentang = {};
     rows.forEach(r => { tentang[r.setting_key] = r.setting_value; });
 
+    // Konversi YouTube URL ke embed URL tanpa regex
+    var rawVideoUrl = tentang.move_video_url || '';
+    var embedUrl = '';
+    if (rawVideoUrl) {
+      var vidId = '';
+      var watchIdx = rawVideoUrl.indexOf('v=');
+      if (watchIdx >= 0) {
+        var afterV = rawVideoUrl.substring(watchIdx + 2);
+        var ampIdx = afterV.indexOf('&');
+        vidId = ampIdx >= 0 ? afterV.substring(0, ampIdx) : afterV;
+      } else {
+        var beIdx = rawVideoUrl.indexOf('youtu.be/');
+        if (beIdx >= 0) {
+          var afterBe = rawVideoUrl.substring(beIdx + 9);
+          var qIdx = afterBe.indexOf('?');
+          vidId = qIdx >= 0 ? afterBe.substring(0, qIdx) : afterBe;
+        }
+      }
+      if (vidId) embedUrl = 'https://www.youtube.com/embed/' + vidId;
+    }
+    tentang.move_video_embed_url = embedUrl;
+
     // Parse misi jadi array
     const misiRaw = tentang.move_misi || 'Memberikan layanan berkualitas gratis kepada masyarakat\nMengembangkan kompetensi siswa melalui praktik lapangan\nMembangun kepercayaan komunitas terhadap pendidikan vokasi\nMendokumentasikan setiap kegiatan sebagai portofolio nyata';
     tentang.move_misi_arr = misiRaw.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 6);

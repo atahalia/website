@@ -63,6 +63,7 @@
                 <button type="button" class="tab-btn" data-tab="visi">🎯 Visi</button>
                 <button type="button" class="tab-btn" data-tab="misi">🚀 Misi</button>
                 <button type="button" class="tab-btn" data-tab="langkah">⚙️ Cara Kerja</button>
+                <button type="button" class="tab-btn" data-tab="video">🎬 Video</button>
               </div>
 
               <!-- Tab: Deskripsi -->
@@ -132,6 +133,19 @@ Mengembangkan kompetensi siswa melalui praktik lapangan
                       </div>
                     </div>
                   <% } %>
+                </div>
+              </div>
+
+              <!-- Tab: Video -->
+              <div class="card shadow-sm mb-4 tab-pane" id="tab-video" style="border-radius:0 8px 8px 8px">
+                <div class="card-body">
+                  <div class="form-group mb-0">
+                    <label class="font-weight-bold" style="font-size:.85rem">URL Video YouTube <small class="text-muted font-weight-normal">(opsional)</small></label>
+                    <input type="text" name="move_video_url" class="form-control"
+                      placeholder="https://www.youtube.com/watch?v=..."
+                      value="<%= settings.move_video_url || '' %>">
+                    <small class="text-muted mt-1 d-block"><i class="fas fa-info-circle mr-1"></i>Dukung format: <code>youtube.com/watch?v=ID</code> dan <code>youtu.be/ID</code>. Jika kosong, section video akan menampilkan placeholder "Video Segera Hadir".</small>
+                  </div>
                 </div>
               </div>
 

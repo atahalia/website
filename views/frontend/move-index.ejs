@@ -51,6 +51,7 @@
     /* Galeri hover zoom */
     .gi img { transition:transform .4s ease; }
     .gi:hover img { transform:scale(1.07); }
+    .mitra-card:hover { box-shadow:0 12px 40px rgba(0,0,0,.12); transform:translateY(-4px); }
   </style>
 </head>
 <body>
@@ -196,6 +197,80 @@
         </div>
       <% }) %>
     </div>
+  </div>
+</section>
+
+<!-- ═══ JARINGAN MITRA MOVE ════════════════════════════════════════ -->
+<section class="section-pad" style="background:#fff">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-label justify-content-center"><i class="fas fa-handshake"></i> Jejaring Komunitas</div>
+      <h2 class="section-title">Jaringan Mitra MOVE</h2>
+      <p style="color:#64748b;max-width:540px;margin:12px auto 0;line-height:1.7">Bersama komunitas-komunitas pengabdian lainnya, MOVE SMKN 1 Kras membangun ekosistem yang lebih kuat.</p>
+    </div>
+    <div class="row justify-content-center g-4">
+      <!-- Mitra 1: Light Community -->
+      <div class="col-md-6 col-lg-4">
+        <a href="https://lc21.percayalistrikparingin.com/community-service/" target="_blank" rel="noopener" style="display:block;border-radius:20px;border:2px solid #e8edf4;padding:28px;background:#fff;text-decoration:none;transition:box-shadow .3s,transform .3s" class="mitra-card">
+          <div style="width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#fff;margin-bottom:16px">
+            <i class="fas fa-lightbulb"></i>
+          </div>
+          <h5 style="font-weight:800;color:#0f172a;margin-bottom:8px">Light Community</h5>
+          <p style="font-size:.85rem;color:#64748b;line-height:1.6;margin-bottom:12px">Komunitas pengabdian masyarakat dari Paringin yang menginspirasi MOVE — sesama gerakan yang percaya bahwa komunitas bisa mengubah dunia lewat kolaborasi nyata.</p>
+          <span style="display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;color:#1a56db"><i class="fas fa-external-link-alt"></i> Kunjungi</span>
+        </a>
+      </div>
+      <!-- Placeholder mitra berikutnya -->
+      <div class="col-md-6 col-lg-4">
+        <div style="border-radius:20px;border:2px dashed #e2e8f0;padding:28px;background:#f8fafc;text-align:center;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <div style="width:60px;height:60px;border-radius:16px;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#94a3b8;margin-bottom:16px">
+            <i class="fas fa-plus"></i>
+          </div>
+          <h5 style="font-weight:700;color:#94a3b8;margin-bottom:8px">Mitra Berikutnya</h5>
+          <p style="font-size:.8rem;color:#94a3b8;margin:0">Hubungi kami jika komunitas Anda ingin bergabung sebagai mitra MOVE.</p>
+        </div>
+      </div>
+      <!-- Placeholder mitra ketiga -->
+      <div class="col-md-6 col-lg-4 d-none d-lg-block">
+        <div style="border-radius:20px;border:2px dashed #e2e8f0;padding:28px;background:#f8fafc;text-align:center;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <div style="width:60px;height:60px;border-radius:16px;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#94a3b8;margin-bottom:16px">
+            <i class="fas fa-plus"></i>
+          </div>
+          <h5 style="font-weight:700;color:#94a3b8;margin-bottom:8px">Mitra Berikutnya</h5>
+          <p style="font-size:.8rem;color:#94a3b8;margin:0">Hubungi kami jika komunitas Anda ingin bergabung sebagai mitra MOVE.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ VIDEO MOVE ══════════════════════════════════════════════════ -->
+<section class="section-pad" style="background:#f8fafc">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-label justify-content-center"><i class="fab fa-youtube"></i> Video</div>
+      <h2 class="section-title">Video Program MOVE</h2>
+      <p style="color:#64748b;max-width:540px;margin:12px auto 0;line-height:1.7">Saksikan langsung aksi nyata program MOVE SMKN 1 Kras.</p>
+    </div>
+    <% if (tentang.move_video_embed_url) { %>
+      <div style="max-width:800px;margin:0 auto;border-radius:20px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.12)">
+        <div style="position:relative;padding-bottom:56.25%;height:0">
+          <iframe src="<%= tentang.move_video_embed_url %>" title="Video MOVE SMKN 1 Kras"
+            style="position:absolute;top:0;left:0;width:100%;height:100%;border:0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+        </div>
+      </div>
+    <% } else { %>
+      <div style="max-width:800px;margin:0 auto;border-radius:20px;border:2px dashed #e2e8f0;background:#fff;padding:60px 40px;text-align:center">
+        <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#fee2e2,#fecaca);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2rem;color:#ef4444">
+          <i class="fab fa-youtube"></i>
+        </div>
+        <h4 style="font-weight:800;color:#0f172a;margin-bottom:8px">Video Segera Hadir</h4>
+        <p style="color:#64748b;max-width:400px;margin:0 auto 20px;font-size:.9rem;line-height:1.7">Video dokumentasi program MOVE sedang disiapkan. Admin dapat mengatur URL video di halaman pengaturan MOVE.</p>
+        <a href="/admin/move/tentang" style="display:inline-flex;align-items:center;gap:8px;background:#1e3a5f;color:#fff;padding:10px 24px;border-radius:40px;font-weight:600;font-size:.85rem;text-decoration:none"><i class="fas fa-cog"></i> Atur Video (Admin)</a>
+      </div>
+    <% } %>
   </div>
 </section>
 

@@ -443,6 +443,15 @@ router.get('/move', isAuthenticated, moveAdminController.index);
 router.get('/move/tentang',  isAuthenticated, moveAdminController.tentangPage);
 router.post('/move/tentang', isAuthenticated, csrfProtect, moveAdminController.tentangSave);
 
+// MOVE Mitra
+const moveMitraController = require('../controllers/moveMitraController');
+router.get('/move/mitra', isAuthenticated, moveMitraController.index);
+router.get('/move/mitra/create', isAuthenticated, moveMitraController.createPage);
+router.post('/move/mitra/create', isAuthenticated, csrfProtect, uploadLimiter, moveMitraController.create);
+router.get('/move/mitra/:id/edit', isAuthenticated, validateIdParam, moveMitraController.editPage);
+router.post('/move/mitra/:id/edit', isAuthenticated, csrfProtect, uploadLimiter, validateIdParam, moveMitraController.update);
+router.post('/move/mitra/:id/delete', isAuthenticated, csrfProtect, validateIdParam, moveMitraController.delete);
+
 // Program info
 router.get('/move/:id/edit',  isAuthenticated, validateIdParam, moveAdminController.editPage);
 router.post('/move/:id/edit', isAuthenticated, csrfProtect, validateIdParam, moveAdminController.editSave);

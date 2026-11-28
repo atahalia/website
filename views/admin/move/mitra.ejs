@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title><%= title %> - Admin Panel</title>
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png?v=4">
+  <link href="/assets/vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+  <link href="/assets/css/sb-admin-2.min.css" rel="stylesheet">
+</head>
+<body id="page-top">
+<div id="wrapper">
+  <%- include('../partials/sidebar') %>
+  <div id="content-wrapper" class="d-flex flex-column">
+    <div id="content">
+      <%- include('../partials/topbar', { user }) %>
+      <div class="container-fluid">
+
+        <nav aria-label="breadcrumb" class="mb-3">
+          <ol class="breadcrumb" style="background:transparent;padding:0;font-size:.85rem">
+            <li class="breadcrumb-item"><a href="/admin/move">Program MOVE</a></li>
+            <li class="breadcrumb-item active">Kelola Mitra</li>
+          </ol>
+        </nav>
+
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <div>
+            <h1 class="h3 mb-0 text-gray-800">
+              <i class="fas fa-handshake text-primary mr-2"></i>Kelola Mitra MOVE
+            </h1>
+            <p class="text-muted mb-0" style="font-size:.88rem">Mitra komunitas yang ditampilkan di halaman utama MOVE.</p>
+          </div>
+          <a href="/admin/move/mitra/create" class="btn btn-primary btn-sm shadow-sm">
+            <i class="fas fa-plus fa-sm mr-1"></i> Tambah Mitra
+          </a>
+        </div>
+
+        <% if (success) { %>
+          <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle mr-2"></i> Berhasil disimpan!
+            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+          </div>
+        <% } %>
+        <% if (error) { %>
+          <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle mr-2"></i> <%= error %>
+            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+          </div>
+        <% } %>
+
+        <div class="card shadow mb-4">
+          <div class="card-body p-0">
+            <% if (mitra && mitra.length > 0) { %>
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead class="thead-light">
+                    <tr>
+                      <th style="width:60px">Urutan</th>
+                      <th style="width:70px">Logo</th>
+                      <th>Nama</th>
+                      <th>Deskripsi</th>
+                      <th>Website</th>
+                      <th style="width:90px">Status</th>
+                      <th style="width:140px">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% mitra.forEach(function(m) { %>
+                      <tr>
+                        <td class="align-middle text-center"><%= m.urutan %></td>
+                        <td class="align-middle text-center">
+                          <% if (m.logo) { %>
+                            <img src="/uploads/<%= m.logo %>" alt="<%= m.nama %>" style="width:50px;height:50px;object-fit:contain;border-radius:4px;border:1px solid #e3e6f0">
+                          <% } else { %>
+                            <div style="width:50px;height:50px;background:#f8f9fc;border-radius:4px;border:1px solid #e3e6f0;display:flex;align-items:center;justify-content:center">
+                              <i class="fas fa-image text-muted"></i>
+                            </div>
+                          <% } %>
+                        </td>
+                        <td class="align-middle font-weight-bold"><%= m.nama %></td>
+                        <td class="align-middle" style="font-size:.85rem;color:#64748b">
+                          <%= m.deskripsi ? m.deskripsi.substring(0, 80) : '' %><%= m.deskripsi && m.deskripsi.length > 80 ? '...' : '' %>
+                        </td>
+                        <td class="align-middle" style="font-size:.82rem">
+                          <% if (m.url_website) { %>
+                            <a href="<%= m.url_website %>" target="_blank" rel="noopener" class="text-primary">
+                              <i class="fas fa-external-link-alt mr-1"></i>Kunjungi
+                            </a>
+                          <% } else { %>
+                            <span class="text-muted">-</span>
+                          <% } %>
+                        </td>
+                        <td class="align-middle">
+                          <span class="badge <%= m.status === 'aktif' ? 'badge-success' : 'badge-secondary' %>">
+                            <%= m.status %>
+                          </span>
+                        </td>
+                        <td class="align-middle">
+                          <div class="d-flex" style="gap:6px">
+                            <a href="/admin/move/mitra/<%= m.id %>/edit" class="btn btn-sm btn-info text-white">
+                              <i class="fas fa-edit"></i>
+                            </a>
+                            <form action="/admin/move/mitra/<%= m.id %>/delete" method="POST" style="margin:0">
+                              <input type="hidden" name="_csrf" value="<%= (typeof csrfToken !== 'undefined') ? csrfToken : '' %>">
+                              <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Hapus mitra ini?')">
+                                <i class="fas fa-trash"></i>
+                              </button>
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            <% } else { %>
+              <div class="text-center py-5">
+                <i class="fas fa-handshake fa-3x text-muted mb-3"></i>
+                <p class="text-muted mb-3">Belum ada mitra. Tambahkan mitra pertama Anda.</p>
+                <a href="/admin/move/mitra/create" class="btn btn-primary btn-sm">
+                  <i class="fas fa-plus mr-1"></i> Tambah Mitra
+                </a>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <%- include('../partials/footer') %>
+  </div>
+</div>
+<script src="/assets/vendor/jquery/jquery.min.js"></script>
+<script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/sb-admin-2.min.js"></script>
+</body>
+</html>

@@ -399,7 +399,7 @@ const MOVE_TENTANG_KEYS = [
   'move_step2_judul', 'move_step2_desc',
   'move_step3_judul', 'move_step3_desc',
   'move_step4_judul', 'move_step4_desc',
-  'move_video_url'
+  'move_video_1', 'move_video_2', 'move_video_3', 'move_video_4', 'move_video_5'
 ];
 
 exports.tentangPage = async (req, res) => {

@@ -668,27 +668,30 @@ exports.moveIndex = async (req, res) => {
     const tentang = {};
     rows.forEach(r => { tentang[r.setting_key] = r.setting_value; });
 
-    // Konversi YouTube URL ke embed URL tanpa regex
-    var rawVideoUrl = tentang.move_video_url || '';
-    var embedUrl = '';
-    if (rawVideoUrl) {
-      var vidId = '';
-      var watchIdx = rawVideoUrl.indexOf('v=');
-      if (watchIdx >= 0) {
-        var afterV = rawVideoUrl.substring(watchIdx + 2);
-        var ampIdx = afterV.indexOf('&');
-        vidId = ampIdx >= 0 ? afterV.substring(0, ampIdx) : afterV;
-      } else {
-        var beIdx = rawVideoUrl.indexOf('youtu.be/');
-        if (beIdx >= 0) {
-          var afterBe = rawVideoUrl.substring(beIdx + 9);
-          var qIdx = afterBe.indexOf('?');
-          vidId = qIdx >= 0 ? afterBe.substring(0, qIdx) : afterBe;
+    // Konversi 5 URL video YouTube ke embed URL (tanpa regex)
+    var moveVideos = [];
+    var videoKeys = ['move_video_1','move_video_2','move_video_3','move_video_4','move_video_5'];
+    for (var vki = 0; vki < videoKeys.length; vki++) {
+      var rawVUrl = tentang[videoKeys[vki]] || '';
+      if (rawVUrl) {
+        var vId = '';
+        var wIdx = rawVUrl.indexOf('v=');
+        if (wIdx >= 0) {
+          var afterW = rawVUrl.substring(wIdx + 2);
+          var ampIdx2 = afterW.indexOf('&');
+          vId = ampIdx2 >= 0 ? afterW.substring(0, ampIdx2) : afterW;
+        } else {
+          var beIdx2 = rawVUrl.indexOf('youtu.be/');
+          if (beIdx2 >= 0) {
+            var afterBe2 = rawVUrl.substring(beIdx2 + 9);
+            var qIdx2 = afterBe2.indexOf('?');
+            vId = qIdx2 >= 0 ? afterBe2.substring(0, qIdx2) : afterBe2;
+          }
         }
+        if (vId) moveVideos.push('https://www.youtube.com/embed/' + vId);
       }
-      if (vidId) embedUrl = 'https://www.youtube.com/embed/' + vidId;
     }
-    tentang.move_video_embed_url = embedUrl;
+    tentang.move_videos = moveVideos;
 
     // Parse misi jadi array
     const misiRaw = tentang.move_misi || 'Memberikan layanan berkualitas gratis kepada masyarakat\nMengembangkan kompetensi siswa melalui praktik lapangan\nMembangun kepercayaan komunitas terhadap pendidikan vokasi\nMendokumentasikan setiap kegiatan sebagai portofolio nyata';
@@ -730,6 +733,13 @@ exports.moveIndex = async (req, res) => {
       moveStats.total_lokasi    = pelRow.cnt || 0;
     } catch(e) { /* tabel mungkin belum ada kolom baru */ }
 
+    // Query mitra aktif
+    var allMitra = [];
+    try {
+      const [mitraRows] = await db.query("SELECT * FROM move_mitra WHERE status='aktif' ORDER BY urutan ASC");
+      allMitra = mitraRows;
+    } catch(e) { console.warn('move_mitra belum ada:', e.message); }
+
     res.render('frontend/move-index', {
       title: 'MOVE – Melayani Komunitas Via Edukasi',
       allJurusan,
@@ -738,6 +748,7 @@ exports.moveIndex = async (req, res) => {
       allGaleri,
       tentang,
       moveStats,
+      allMitra,
       singkatJurusan,
       detectPlatformEjs
     });

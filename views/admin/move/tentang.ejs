@@ -139,12 +139,46 @@ Mengembangkan kompetensi siswa melalui praktik lapangan
               <!-- Tab: Video -->
               <div class="card shadow-sm mb-4 tab-pane" id="tab-video" style="border-radius:0 8px 8px 8px">
                 <div class="card-body">
-                  <div class="form-group mb-0">
-                    <label class="font-weight-bold" style="font-size:.85rem">URL Video YouTube <small class="text-muted font-weight-normal">(opsional)</small></label>
-                    <input type="text" name="move_video_url" class="form-control"
+                  <p class="text-muted mb-3" style="font-size:.85rem">Tambahkan hingga 5 video YouTube untuk ditampilkan di halaman MOVE. Video 1 wajib diisi sebagai video utama.</p>
+
+                  <div class="form-group">
+                    <label class="font-weight-bold" style="font-size:.85rem">Video YouTube #1 <small class="text-danger">*wajib (video utama)</small></label>
+                    <input type="text" name="move_video_1" class="form-control"
                       placeholder="https://www.youtube.com/watch?v=..."
-                      value="<%= settings.move_video_url || '' %>">
-                    <small class="text-muted mt-1 d-block"><i class="fas fa-info-circle mr-1"></i>Dukung format: <code>youtube.com/watch?v=ID</code> dan <code>youtu.be/ID</code>. Jika kosong, section video akan menampilkan placeholder "Video Segera Hadir".</small>
+                      value="<%= settings['move_video_1'] || '' %>">
+                    <small class="text-muted mt-1 d-block">Format yang didukung: youtube.com/watch?v=ID atau youtu.be/ID</small>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="font-weight-bold" style="font-size:.85rem">Video YouTube #2 <small class="text-muted font-weight-normal">(opsional)</small></label>
+                    <input type="text" name="move_video_2" class="form-control"
+                      placeholder="https://www.youtube.com/watch?v=..."
+                      value="<%= settings['move_video_2'] || '' %>">
+                    <small class="text-muted mt-1 d-block">Format yang didukung: youtube.com/watch?v=ID atau youtu.be/ID</small>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="font-weight-bold" style="font-size:.85rem">Video YouTube #3 <small class="text-muted font-weight-normal">(opsional)</small></label>
+                    <input type="text" name="move_video_3" class="form-control"
+                      placeholder="https://www.youtube.com/watch?v=..."
+                      value="<%= settings['move_video_3'] || '' %>">
+                    <small class="text-muted mt-1 d-block">Format yang didukung: youtube.com/watch?v=ID atau youtu.be/ID</small>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="font-weight-bold" style="font-size:.85rem">Video YouTube #4 <small class="text-muted font-weight-normal">(opsional)</small></label>
+                    <input type="text" name="move_video_4" class="form-control"
+                      placeholder="https://www.youtube.com/watch?v=..."
+                      value="<%= settings['move_video_4'] || '' %>">
+                    <small class="text-muted mt-1 d-block">Format yang didukung: youtube.com/watch?v=ID atau youtu.be/ID</small>
+                  </div>
+
+                  <div class="form-group mb-0">
+                    <label class="font-weight-bold" style="font-size:.85rem">Video YouTube #5 <small class="text-muted font-weight-normal">(opsional)</small></label>
+                    <input type="text" name="move_video_5" class="form-control"
+                      placeholder="https://www.youtube.com/watch?v=..."
+                      value="<%= settings['move_video_5'] || '' %>">
+                    <small class="text-muted mt-1 d-block">Format yang didukung: youtube.com/watch?v=ID atau youtu.be/ID</small>
                   </div>
                 </div>
               </div>

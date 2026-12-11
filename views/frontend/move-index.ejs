@@ -150,28 +150,243 @@
 </section>
 
 <!-- ═══ PILIH JURUSAN ═══════════════════════════════════════════════ -->
-<section class="section-pad" id="jurusan" style="background:#f8fafc">
+<section class="section-pad jrs-section" id="jurusan">
   <div class="container">
     <div class="text-center mb-5">
-      <div class="section-label justify-content-center"><i class="fas fa-graduation-cap"></i> 4 Jurusan</div>
+      <div class="section-label justify-content-center"><i class="fas fa-graduation-cap"></i> <%= allJurusan.length %> Jurusan</div>
       <h2 class="section-title">Pilih Jurusan, Dapatkan Layanan Gratis</h2>
       <p style="color:#64748b;max-width:540px;margin:12px auto 0;line-height:1.7">Setiap jurusan punya keahlian dan layanan unik. Klik untuk melihat detail dan mendaftar.</p>
     </div>
-    <div class="jurusan-cards">
-      <% allJurusan.forEach(function(j){ %>
-        <a href="/move/<%= j.slug %>" class="j-card" style="--jgrad:<%= j.gradient || 'linear-gradient(135deg,#1e3a5f,#1a56db)' %>">
-          <div class="j-card-bg"></div>
-          <div class="j-card-body">
-            <div class="j-icon"><i class="<%= j.icon || 'fas fa-graduation-cap' %>"></i></div>
-            <h3><%= j.nama %></h3>
-            <p style="opacity:.8;font-size:.88rem;margin-bottom:14px"><%= j.deskripsi_singkat || '' %></p>
-            <div class="j-badge"><i class="fas fa-arrow-right"></i> Lihat Layanan &amp; Daftar</div>
+
+    <div class="jrs-grid">
+      <% allJurusan.forEach(function(j, ji){ %>
+        <a href="/move/<%= j.slug %>" class="jrs-card" style="--jg:<%= j.gradient || 'linear-gradient(135deg,#1e3a5f,#1a56db)' %>;--jc:<%= j.warna1 || '#1e3a5f' %>">
+
+          <!-- Background gradient -->
+          <div class="jrs-bg"></div>
+
+          <!-- Pattern dots dekoratif -->
+          <div class="jrs-pattern" aria-hidden="true"></div>
+
+          <!-- Nomor besar dekoratif -->
+          <div class="jrs-num" aria-hidden="true">0<%= ji+1 %></div>
+
+          <!-- Badge GRATIS -->
+          <div class="jrs-free-badge"><i class="fas fa-gift" style="font-size:.65rem"></i> GRATIS</div>
+
+          <!-- Konten atas: icon + stats -->
+          <div class="jrs-top">
+            <div class="jrs-icon-wrap">
+              <i class="<%= j.icon || 'fas fa-graduation-cap' %>"></i>
+            </div>
+            <div class="jrs-stats-mini">
+              <div class="jrs-stat">
+                <span class="jrs-stat-num"><%= j.jml_proyek || (j.proyek ? j.proyek.length : 0) %>+</span>
+                <span class="jrs-stat-lbl">Proyek</span>
+              </div>
+              <div class="jrs-stat-div"></div>
+              <div class="jrs-stat">
+                <span class="jrs-stat-num"><%= j.jml_layanan || (j.layanan ? j.layanan.length : 0) %></span>
+                <span class="jrs-stat-lbl">Layanan</span>
+              </div>
+            </div>
           </div>
+
+          <!-- Nama jurusan -->
+          <div class="jrs-body">
+            <h3 class="jrs-title"><%= j.nama %></h3>
+            <p class="jrs-desc"><%= j.deskripsi_singkat || 'Layanan profesional gratis untuk komunitas.' %></p>
+
+            <!-- Layanan preview chips -->
+            <% if (j.layanan && j.layanan.length > 0) { %>
+              <div class="jrs-chips">
+                <% j.layanan.slice(0,3).forEach(function(l){ %>
+                  <span class="jrs-chip"><%= l.nama.length > 22 ? l.nama.substring(0,22)+'…' : l.nama %></span>
+                <% }) %>
+                <% if (j.layanan.length > 3) { %>
+                  <span class="jrs-chip jrs-chip-more">+<%= j.layanan.length - 3 %> lagi</span>
+                <% } %>
+              </div>
+            <% } %>
+          </div>
+
+          <!-- Footer CTA -->
+          <div class="jrs-cta">
+            <span class="jrs-cta-text"><i class="fas fa-arrow-right"></i> Lihat Layanan &amp; Daftar</span>
+            <div class="jrs-cta-arrow">
+              <i class="fas fa-chevron-right"></i>
+            </div>
+          </div>
+
+          <!-- Hover shimmer -->
+          <div class="jrs-shimmer" aria-hidden="true"></div>
         </a>
       <% }) %>
     </div>
   </div>
 </section>
+
+<style>
+/* ── Section background ── */
+.jrs-section { background: linear-gradient(180deg, #f8fafc 0%, #fff 100%); }
+
+/* ── Grid ── */
+.jrs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 28px;
+}
+@media (max-width:576px) { .jrs-grid { grid-template-columns: 1fr; gap:20px; } }
+
+/* ── Card ── */
+.jrs-card {
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: #fff;
+  cursor: pointer;
+  transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s ease;
+  box-shadow: 0 8px 32px rgba(0,0,0,.12);
+}
+.jrs-card:hover {
+  transform: translateY(-12px) scale(1.02);
+  box-shadow: 0 28px 70px rgba(0,0,0,.22);
+  text-decoration: none;
+  color: #fff;
+}
+.jrs-card:hover .jrs-shimmer { opacity: 1; }
+.jrs-card:hover .jrs-cta-arrow { transform: translateX(4px); }
+.jrs-card:hover .jrs-icon-wrap { transform: scale(1.1) rotate(-4deg); }
+
+/* Background */
+.jrs-bg {
+  position: absolute; inset: 0;
+  background: var(--jg);
+  z-index: 0;
+}
+.jrs-bg::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(160deg, rgba(0,0,0,.0) 0%, rgba(0,0,0,.55) 100%);
+}
+
+/* Pattern dots */
+.jrs-pattern {
+  position: absolute; inset: 0; z-index: 1; opacity: .07;
+  background-image: radial-gradient(circle, #fff 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Nomor dekoratif */
+.jrs-num {
+  position: absolute; top: -20px; right: -10px; z-index: 1;
+  font-size: 7rem; font-weight: 900; color: rgba(255,255,255,.07);
+  line-height: 1; pointer-events: none; user-select: none;
+  font-family: 'Arial Black', sans-serif;
+}
+
+/* Badge gratis */
+.jrs-free-badge {
+  position: absolute; top: 18px; left: 18px; z-index: 4;
+  background: #f59e0b; color: #1e293b;
+  font-size: .68rem; font-weight: 800; letter-spacing: .05em;
+  padding: 4px 10px; border-radius: 20px;
+  display: inline-flex; align-items: center; gap: 5px;
+  box-shadow: 0 2px 8px rgba(245,158,11,.4);
+}
+
+/* Top area */
+.jrs-top {
+  position: relative; z-index: 3;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: 56px 22px 0;
+}
+
+/* Icon */
+.jrs-icon-wrap {
+  width: 60px; height: 60px; border-radius: 18px;
+  background: rgba(255,255,255,.2);
+  backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+  transition: transform .3s ease;
+  box-shadow: 0 4px 16px rgba(0,0,0,.15), inset 0 1px 0 rgba(255,255,255,.3);
+}
+
+/* Stats mini */
+.jrs-stats-mini {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(0,0,0,.25); backdrop-filter: blur(8px);
+  border-radius: 12px; padding: 8px 12px;
+}
+.jrs-stat { text-align: center; }
+.jrs-stat-num { display: block; font-size: .95rem; font-weight: 800; line-height: 1.1; }
+.jrs-stat-lbl { display: block; font-size: .62rem; opacity: .75; text-transform: uppercase; letter-spacing: .04em; }
+.jrs-stat-div { width: 1px; height: 24px; background: rgba(255,255,255,.25); }
+
+/* Body */
+.jrs-body {
+  position: relative; z-index: 3;
+  padding: 20px 22px 8px; flex: 1;
+}
+.jrs-title {
+  font-size: 1.15rem; font-weight: 800; color: #fff;
+  line-height: 1.3; margin-bottom: 8px;
+  text-shadow: 0 1px 4px rgba(0,0,0,.2);
+}
+.jrs-desc {
+  font-size: .82rem; color: rgba(255,255,255,.8);
+  line-height: 1.6; margin-bottom: 12px;
+}
+
+/* Chips layanan */
+.jrs-chips {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px;
+}
+.jrs-chip {
+  font-size: .68rem; font-weight: 600;
+  background: rgba(255,255,255,.18); backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,.25);
+  color: #fff; padding: 3px 9px; border-radius: 20px;
+}
+.jrs-chip-more {
+  background: rgba(245,158,11,.35); border-color: rgba(245,158,11,.5);
+}
+
+/* CTA Footer */
+.jrs-cta {
+  position: relative; z-index: 3;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 22px 22px;
+  border-top: 1px solid rgba(255,255,255,.15);
+  margin-top: auto;
+  background: rgba(0,0,0,.2); backdrop-filter: blur(4px);
+}
+.jrs-cta-text {
+  font-size: .82rem; font-weight: 700; display: flex; align-items: center; gap: 8px;
+}
+.jrs-cta-arrow {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .8rem;
+  transition: transform .25s ease;
+}
+
+/* Shimmer on hover */
+.jrs-shimmer {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  opacity: 0; transition: opacity .4s ease;
+  background: linear-gradient(135deg,
+    rgba(255,255,255,.0) 0%,
+    rgba(255,255,255,.08) 50%,
+    rgba(255,255,255,.0) 100%);
+}
+</style>
 
 <!-- ═══ NILAI UTAMA ═════════════════════════════════════════════════ -->
 <section class="section-pad">

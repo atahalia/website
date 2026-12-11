@@ -27,6 +27,7 @@ const compressImage = require('../middleware/compressImage');
 
 const uploadGaleri    = createUpload('move-galeri').single('gambar');
 const uploadPengelola = createUpload('move-pengelola').single('foto');
+const uploadPembahasan = createUpload('move-pembahasan').single('gambar');
 
 // Invalidate semua cache MOVE
 const clearMoveCache = () => {
@@ -399,7 +400,8 @@ const MOVE_TENTANG_KEYS = [
   'move_step2_judul', 'move_step2_desc',
   'move_step3_judul', 'move_step3_desc',
   'move_step4_judul', 'move_step4_desc',
-  'move_video_1', 'move_video_2', 'move_video_3', 'move_video_4', 'move_video_5'
+  'move_video_1', 'move_video_2', 'move_video_3', 'move_video_4', 'move_video_5',
+  'move_pb_img_akronim', 'move_pb_img_fase', 'move_pb_img_leadership', 'move_pb_img_model'
 ];
 
 exports.tentangPage = async (req, res) => {
@@ -437,6 +439,53 @@ exports.tentangSave = async (req, res) => {
     res.redirect('/admin/move/tentang?success=1');
   } catch (err) {
     console.error(err);
+    res.status(500).send('Terjadi kesalahan');
+  }
+};
+
+// ── UPLOAD GAMBAR PEMBAHASAN ──────────────────────────────────────────────────
+const VALID_PB_KEYS = ['move_pb_img_akronim', 'move_pb_img_fase', 'move_pb_img_leadership', 'move_pb_img_model'];
+
+exports.pembahsanUpload = (req, res) => {
+  uploadPembahasan(req, res, async (err) => {
+    if (err) return res.redirect('/admin/move/tentang?error=' + encodeURIComponent(err.message) + '#tab-pembahasan');
+    await compressImage(req, res, () => {});
+    try {
+      const { pb_key } = req.body;
+      if (!VALID_PB_KEYS.includes(pb_key)) {
+        return res.redirect('/admin/move/tentang?error=Key+tidak+valid#tab-pembahasan');
+      }
+      if (!req.file) {
+        return res.redirect('/admin/move/tentang?error=Tidak+ada+file+yang+diupload#tab-pembahasan');
+      }
+      const filename = req.file.filename;
+      await db.query(
+        'INSERT INTO website_settings (setting_key, setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=?',
+        [pb_key, filename, filename]
+      );
+      cache.delByPrefix('move_');
+      res.redirect('/admin/move/tentang?success=1#tab-pembahasan');
+    } catch (e) {
+      console.error('pembahsanUpload error:', e);
+      res.status(500).send('Terjadi kesalahan');
+    }
+  });
+};
+
+exports.pembahsanDeleteImg = async (req, res) => {
+  try {
+    const { pb_key } = req.body;
+    if (!VALID_PB_KEYS.includes(pb_key)) {
+      return res.redirect('/admin/move/tentang?error=Key+tidak+valid#tab-pembahasan');
+    }
+    await db.query(
+      'INSERT INTO website_settings (setting_key, setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=?',
+      [pb_key, '', '']
+    );
+    cache.delByPrefix('move_');
+    res.redirect('/admin/move/tentang?success=1#tab-pembahasan');
+  } catch (err) {
+    console.error('pembahsanDeleteImg error:', err);
     res.status(500).send('Terjadi kesalahan');
   }
 };

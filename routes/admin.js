@@ -442,6 +442,9 @@ router.get('/move', isAuthenticated, moveAdminController.index);
 // Tentang MOVE
 router.get('/move/tentang',  isAuthenticated, moveAdminController.tentangPage);
 router.post('/move/tentang', isAuthenticated, csrfProtect, moveAdminController.tentangSave);
+// Upload gambar pembahasan MOVE
+router.post('/move/tentang/pembahasan-upload', isAuthenticated, csrfProtect, uploadLimiter, moveAdminController.pembahsanUpload);
+router.post('/move/tentang/pembahasan-delete', isAuthenticated, csrfProtect, moveAdminController.pembahsanDeleteImg);
 
 // MOVE Mitra
 const moveMitraController = require('../controllers/moveMitraController');

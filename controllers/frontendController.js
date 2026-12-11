@@ -668,6 +668,14 @@ exports.moveIndex = async (req, res) => {
     const tentang = {};
     rows.forEach(r => { tentang[r.setting_key] = r.setting_value; });
 
+    // Gambar pembahasan MOVE (4 tab)
+    tentang.pb_imgs = {
+      akronim:    tentang['move_pb_img_akronim']    || '',
+      fase:       tentang['move_pb_img_fase']       || '',
+      leadership: tentang['move_pb_img_leadership'] || '',
+      model:      tentang['move_pb_img_model']      || ''
+    };
+
     // Konversi 5 URL video YouTube ke embed URL (tanpa regex)
     var moveVideos = [];
     var videoKeys = ['move_video_1','move_video_2','move_video_3','move_video_4','move_video_5'];

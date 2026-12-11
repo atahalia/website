@@ -15,6 +15,8 @@
     .tab-btn { border-radius: 8px 8px 0 0; border: none; padding: 10px 20px; font-weight: 600; font-size: .85rem; background: #f8f9fc; color: #858796; cursor: pointer; border-bottom: 3px solid transparent; }
     .tab-btn.active { background: #fff; color: #4e73df; border-bottom-color: #4e73df; }
     .tab-pane { display: none; } .tab-pane.active { display: block; }
+    .pb-upload-area { border: 2px dashed #cbd5e1; border-radius: 10px; padding: 28px; text-align: center; cursor: pointer; transition: border-color .2s, background .2s; }
+    .pb-upload-area:hover { border-color: #4e73df; background: #f0f4ff; }
   </style>
 </head>
 <body id="page-top">
@@ -64,6 +66,7 @@
                 <button type="button" class="tab-btn" data-tab="misi">🚀 Misi</button>
                 <button type="button" class="tab-btn" data-tab="langkah">⚙️ Cara Kerja</button>
                 <button type="button" class="tab-btn" data-tab="video">🎬 Video</button>
+                <button type="button" class="tab-btn" data-tab="pembahasan">🖼️ Gambar Pembahasan</button>
               </div>
 
               <!-- Tab: Deskripsi -->
@@ -190,6 +193,90 @@ Mengembangkan kompetensi siswa melalui praktik lapangan
                 </div>
               </div>
 
+              <!-- Tab: Gambar Pembahasan (di luar form utama karena pakai multipart sendiri) -->
+              <div class="card shadow-sm mb-4 tab-pane" id="tab-pembahasan" style="border-radius:0 8px 8px 8px">
+                <div class="card-body">
+                  <p class="text-muted mb-4" style="font-size:.85rem">
+                    <i class="fas fa-info-circle mr-1 text-info"></i>
+                    Upload gambar untuk masing-masing tab di section <strong>"Memahami Program MOVE"</strong>.
+                    Gambar akan tampil di bawah konten teks tiap tab. Format: JPG/PNG/WebP, maks 5MB.
+                  </p>
+
+                  <%
+                    var pbItems = [
+                      { key: 'move_pb_img_akronim',    label: 'Makna MOVE',          icon: '🔤', desc: 'Tab "Makna MOVE" – contoh: diagram lingkaran MOVE' },
+                      { key: 'move_pb_img_fase',        label: '4 Fase Kegiatan',     icon: '🔄', desc: 'Tab "4 Fase Kegiatan" – contoh: flowchart 4 fase' },
+                      { key: 'move_pb_img_leadership',  label: 'Model Kepemimpinan',  icon: '🏛️', desc: 'Tab "Model Kepemimpinan" – contoh: bagan organisasi' },
+                      { key: 'move_pb_img_model',       label: 'MOVE Models',         icon: '⚙️', desc: 'Tab "MOVE Models" – contoh: diagram PDCA' }
+                    ];
+                  %>
+
+                  <% pbItems.forEach(function(item) { %>
+                    <div class="card border mb-3" style="border-radius:10px">
+                      <div class="card-body py-3">
+                        <div class="d-flex align-items-center mb-3" style="gap:10px">
+                          <span style="font-size:1.3rem"><%= item.icon %></span>
+                          <div>
+                            <div class="font-weight-bold" style="font-size:.88rem"><%= item.label %></div>
+                            <div class="text-muted" style="font-size:.75rem"><%= item.desc %></div>
+                          </div>
+                        </div>
+
+                        <% if (settings[item.key]) { %>
+                          <!-- Sudah ada gambar -->
+                          <div class="d-flex align-items-center" style="gap:14px;flex-wrap:wrap">
+                            <img src="/uploads/<%= settings[item.key] %>"
+                              alt="<%= item.label %>"
+                              style="max-height:120px;max-width:200px;object-fit:contain;border-radius:8px;border:1px solid #e3e6f0">
+                            <div>
+                              <div class="text-success mb-2" style="font-size:.8rem">
+                                <i class="fas fa-check-circle mr-1"></i>Gambar terpasang
+                              </div>
+                              <!-- Form ganti gambar -->
+                              <form action="/admin/move/tentang/pembahasan-upload" method="POST" enctype="multipart/form-data" class="d-inline-block mr-2">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <input type="hidden" name="pb_key" value="<%= item.key %>">
+                                <label class="btn btn-sm btn-outline-primary mb-0" style="cursor:pointer">
+                                  <i class="fas fa-sync-alt mr-1"></i>Ganti Gambar
+                                  <input type="file" name="gambar" accept="image/*" style="display:none" onchange="this.closest('form').submit()">
+                                </label>
+                              </form>
+                              <!-- Form hapus gambar -->
+                              <form action="/admin/move/tentang/pembahasan-delete" method="POST" class="d-inline-block" onsubmit="return confirm('Hapus gambar ini?')">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <input type="hidden" name="pb_key" value="<%= item.key %>">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                  <i class="fas fa-trash mr-1"></i>Hapus
+                                </button>
+                              </form>
+                            </div>
+                          </div>
+                        <% } else { %>
+                          <!-- Belum ada gambar -->
+                          <form action="/admin/move/tentang/pembahasan-upload" method="POST" enctype="multipart/form-data">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <input type="hidden" name="pb_key" value="<%= item.key %>">
+                            <div class="pb-upload-area" id="ua-<%= item.key %>" onclick="document.getElementById('fi-<%= item.key %>').click()">
+                              <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2 d-block"></i>
+                              <div style="font-size:.82rem;color:#64748b">Klik untuk pilih gambar</div>
+                              <div style="font-size:.72rem;color:#94a3b8;margin-top:4px">JPG, PNG, WebP — maks 5MB</div>
+                            </div>
+                            <input type="file" id="fi-<%= item.key %>" name="gambar" accept="image/*" style="display:none"
+                              onchange="previewPbImg(this, 'ua-<%= item.key %>')">
+                            <div class="mt-2 d-none" id="btn-<%= item.key %>">
+                              <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="fas fa-upload mr-1"></i>Upload Gambar
+                              </button>
+                            </div>
+                          </form>
+                        <% } %>
+                      </div>
+                    </div>
+                  <% }) %>
+
+                </div>
+              </div>
+
             </div>
 
             <!-- Kolom kanan: preview -->
@@ -249,6 +336,33 @@ Mengembangkan kompetensi siswa melalui praktik lapangan
     }).join('');
     document.getElementById('previewMisi').innerHTML = html;
   });
+
+  // Preview gambar pembahasan sebelum upload
+  function previewPbImg(input, areaId) {
+    var area = document.getElementById(areaId);
+    var key  = input.id.replace('fi-', '');
+    var btnEl = document.getElementById('btn-' + key);
+    if (input.files && input.files[0]) {
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        area.innerHTML = '<img src="' + e.target.result + '" style="max-height:140px;max-width:100%;border-radius:8px;object-fit:contain">' +
+          '<div style="font-size:.78rem;color:#64748b;margin-top:8px">' + input.files[0].name + '</div>';
+        if (btnEl) btnEl.classList.remove('d-none');
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  // Auto-buka tab pembahasan jika URL mengandung #tab-pembahasan
+  if (window.location.hash === '#tab-pembahasan') {
+    document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+    document.querySelectorAll('.tab-pane').forEach(function(p){ p.classList.remove('active'); });
+    var tabBtn = document.querySelector('[data-tab="pembahasan"]');
+    var tabPane = document.getElementById('tab-pembahasan');
+    if (tabBtn) tabBtn.classList.add('active');
+    if (tabPane) tabPane.classList.add('active');
+    setTimeout(function(){ tabPane && tabPane.scrollIntoView({ behavior:'smooth', block:'start' }); }, 200);
+  }
 </script>
 </body>
 </html>

@@ -856,3 +856,38 @@ exports.movePeta = async (req, res) => {
     res.status(500).send('Terjadi kesalahan');
   }
 };
+
+/** GET /move/:slug/berita/:id — halaman detail berita MOVE */
+exports.moveBeritaDetail = async (req, res) => {
+  try {
+    const slug = req.params.slug;
+    const beritaId = req.params.id;
+
+    const allJurusan = await getMovePrograms();
+    const program = allJurusan.find(j => j.slug === slug);
+    if (!program) return res.redirect('/move');
+
+    const [rows] = await db.query(
+      "SELECT * FROM move_berita WHERE id=? AND program_id=? AND status='published'",
+      [beritaId, program.id]
+    );
+    if (!rows.length) return res.redirect('/move/' + slug);
+    const berita = rows[0];
+
+    // Berita lain dari program yang sama (maks 3, kecuali berita ini)
+    const [beritaLain] = await db.query(
+      "SELECT id,judul,gambar,created_at FROM move_berita WHERE program_id=? AND status='published' AND id!=? ORDER BY created_at DESC LIMIT 3",
+      [program.id, beritaId]
+    );
+
+    res.render('frontend/move-berita-detail', {
+      title: berita.judul + ' – MOVE SMKN 1 Kras',
+      program,
+      berita,
+      beritaLain
+    });
+  } catch (err) {
+    console.error('MOVE berita detail error:', err);
+    res.status(500).send('Terjadi kesalahan');
+  }
+};

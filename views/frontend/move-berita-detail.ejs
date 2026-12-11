@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title><%= berita.judul %> – MOVE SMKN 1 Kras</title>
+  <meta name="description" content="<%= berita.ringkasan ? berita.ringkasan.substring(0,160) : berita.judul %>">
+  <meta property="og:title" content="<%= berita.judul %>">
+  <meta property="og:description" content="<%= berita.ringkasan ? berita.ringkasan.substring(0,200) : '' %>">
+  <% if (berita.gambar) { %><meta property="og:image" content="/uploads/<%= berita.gambar %>"><% } %>
+
+  <link href="/assets/vendor/bootstrap5/bootstrap.min.css" rel="stylesheet">
+  <link href="/assets/vendor/fontawesome6/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/theme.css">
+  <style>
+    * { box-sizing:border-box; }
+    body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; color:#1e293b; background:#f8fafc; overflow-x:hidden; }
+    a { text-decoration:none; }
+    img { max-width:100%; }
+
+    /* ── Navbar ── */
+    .mn { background:#fff; border-bottom:1px solid #e8edf4; padding:14px 0; position:sticky; top:0; z-index:100; box-shadow:0 2px 12px rgba(0,0,0,.06); }
+    .mn-inner { max-width:900px; margin:0 auto; padding:0 20px; display:flex; align-items:center; gap:14px; }
+    .mn-back { display:inline-flex; align-items:center; gap:8px; color:#1e3a5f; font-weight:700; font-size:.85rem; padding:6px 14px; border-radius:20px; border:1.5px solid #e2e8f0; background:#fff; transition:all .2s; }
+    .mn-back:hover { background:#1e3a5f; color:#fff; border-color:#1e3a5f; }
+    .mn-sep { color:#cbd5e1; }
+    .mn-crumb { font-size:.82rem; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+    /* ── Hero gambar ── */
+    .hero-img { width:100%; max-width:900px; margin:32px auto 0; display:block; border-radius:20px; overflow:hidden; aspect-ratio:16/9; }
+    .hero-img img { width:100%; height:100%; object-fit:cover; display:block; }
+    .hero-img-ph { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:4rem; color:rgba(255,255,255,.4); }
+
+    /* ── Artikel wrapper ── */
+    .article-wrap { max-width:900px; margin:0 auto; padding:0 20px 80px; }
+
+    /* ── Meta ── */
+    .art-meta { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:28px 0 16px; }
+    .art-tag { font-size:.72rem; font-weight:700; padding:4px 12px; border-radius:20px; }
+    .art-date { font-size:.8rem; color:#94a3b8; display:flex; align-items:center; gap:5px; }
+    .art-program { font-size:.78rem; color:#64748b; background:#f1f5f9; padding:4px 12px; border-radius:20px; }
+
+    /* ── Judul ── */
+    .art-title { font-size:clamp(1.5rem,4vw,2.2rem); font-weight:900; color:#0f172a; line-height:1.3; margin-bottom:16px; }
+
+    /* ── Ringkasan / lead ── */
+    .art-lead { font-size:1.05rem; color:#475569; line-height:1.75; border-left:4px solid var(--ac,#1e3a5f); padding-left:18px; margin-bottom:28px; font-style:italic; }
+
+    /* ── Divider ── */
+    .art-divider { height:1px; background:linear-gradient(to right,#e2e8f0,transparent); margin-bottom:28px; }
+
+    /* ── Konten artikel ── */
+    .art-content { font-size:1rem; color:#334155; line-height:1.85; }
+    .art-content p { margin-bottom:1.2em; }
+    .art-content h2,.art-content h3,.art-content h4 { font-weight:800; color:#0f172a; margin:1.8em 0 .6em; }
+    .art-content img { border-radius:12px; margin:12px 0; box-shadow:0 4px 16px rgba(0,0,0,.08); }
+    .art-content ul,.art-content ol { padding-left:1.5em; margin-bottom:1.2em; }
+    .art-content li { margin-bottom:.4em; }
+    .art-content blockquote { border-left:4px solid var(--ac,#1e3a5f); padding:12px 18px; background:#f8fafc; border-radius:0 10px 10px 0; color:#475569; font-style:italic; margin:1.2em 0; }
+
+    /* ── No content fallback ── */
+    .art-no-content { background:#f8fafc; border:2px dashed #e2e8f0; border-radius:16px; padding:48px; text-align:center; color:#94a3b8; }
+
+    /* ── Share / footer ── */
+    .art-footer { margin-top:40px; padding-top:28px; border-top:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+    .art-share { display:flex; align-items:center; gap:10px; }
+    .art-share-lbl { font-size:.8rem; color:#64748b; font-weight:600; }
+    .share-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:20px; font-size:.78rem; font-weight:700; border:none; cursor:pointer; transition:opacity .2s; text-decoration:none; }
+    .share-btn:hover { opacity:.85; }
+    .share-wa { background:#25d366; color:#fff; }
+    .share-fb { background:#1877f2; color:#fff; }
+    .share-cp { background:#f1f5f9; color:#334155; }
+
+    .art-back-btn { display:inline-flex; align-items:center; gap:8px; background:#1e3a5f; color:#fff; padding:10px 20px; border-radius:30px; font-weight:700; font-size:.85rem; transition:background .2s; }
+    .art-back-btn:hover { background:#1a56db; color:#fff; }
+
+    /* ── Berita lainnya ── */
+    .related-title { font-size:1.1rem; font-weight:800; color:#0f172a; margin-bottom:20px; }
+    .related-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; }
+    .rel-card { background:#fff; border-radius:16px; overflow:hidden; border:1px solid #e8edf4; text-decoration:none; color:inherit; transition:transform .25s,box-shadow .25s; display:flex; flex-direction:column; }
+    .rel-card:hover { transform:translateY(-4px); box-shadow:0 10px 30px rgba(0,0,0,.1); }
+    .rel-card-img { aspect-ratio:16/9; overflow:hidden; background:#f1f5f9; }
+    .rel-card-img img { width:100%; height:100%; object-fit:cover; display:block; }
+    .rel-card-ph { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:1.5rem; color:rgba(255,255,255,.4); }
+    .rel-card-body { padding:14px 16px 18px; flex:1; display:flex; flex-direction:column; }
+    .rel-card-title { font-size:.88rem; font-weight:700; color:#0f172a; line-height:1.4; margin-bottom:6px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .rel-card-date { font-size:.72rem; color:#94a3b8; margin-top:auto; }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="mn">
+  <div class="mn-inner">
+    <a href="/move/<%= program.slug %>" class="mn-back">
+      <i class="fas fa-arrow-left"></i> Kembali
+    </a>
+    <span class="mn-sep">/</span>
+    <span class="mn-crumb"><%= berita.judul %></span>
+  </div>
+</nav>
+
+<div class="article-wrap">
+
+  <!-- Meta atas -->
+  <div class="art-meta" style="--ac:<%= program.warna1 || '#1e3a5f' %>">
+    <span class="art-tag" style="background:<%= program.warna1 %>18;color:<%= program.warna1 %>">
+      <i class="fas fa-graduation-cap" style="font-size:.6rem"></i>
+      MOVE <%= program.nama %>
+    </span>
+    <span class="art-date">
+      <i class="fas fa-calendar-alt"></i>
+      <%= new Date(berita.created_at).toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}) %>
+    </span>
+  </div>
+
+  <!-- Judul -->
+  <h1 class="art-title"><%= berita.judul %></h1>
+
+  <!-- Ringkasan / lead -->
+  <% if (berita.ringkasan) { %>
+    <p class="art-lead" style="--ac:<%= program.warna1 || '#1e3a5f' %>"><%= berita.ringkasan %></p>
+  <% } %>
+
+</div><!-- end article-wrap (agar gambar full lebar dengan max-width sama) -->
+
+<!-- Hero image (di luar padding agar bisa full) -->
+<% if (berita.gambar) { %>
+  <div class="hero-img">
+    <img src="/uploads/<%= berita.gambar %>" alt="<%= berita.judul %>">
+  </div>
+<% } else { %>
+  <div class="hero-img" style="background:<%= program.gradient || 'linear-gradient(135deg,#1e3a5f,#1a56db)' %>">
+    <div class="hero-img-ph"><i class="fas fa-newspaper"></i></div>
+  </div>
+<% } %>
+
+<div class="article-wrap">
+
+  <div class="art-divider" style="margin-top:32px"></div>
+
+  <!-- Konten lengkap -->
+  <% if (berita.konten && berita.konten.trim()) { %>
+    <div class="art-content" style="--ac:<%= program.warna1 || '#1e3a5f' %>">
+      <%- berita.konten %>
+    </div>
+  <% } else { %>
+    <div class="art-no-content">
+      <i class="fas fa-file-alt fa-2x mb-3 d-block"></i>
+      <p class="mb-0">Konten lengkap berita belum tersedia.</p>
+    </div>
+  <% } %>
+
+  <!-- Footer: share + kembali -->
+  <div class="art-footer">
+    <div class="art-share">
+      <span class="art-share-lbl">Bagikan:</span>
+      <a href="https://wa.me/?text=<%= encodeURIComponent(berita.judul + ' – ' + 'https://smkn1kras.sch.id/move/' + program.slug + '/berita/' + berita.id) %>"
+        target="_blank" rel="noopener" class="share-btn share-wa">
+        <i class="fab fa-whatsapp"></i> WhatsApp
+      </a>
+      <a href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent('https://smkn1kras.sch.id/move/' + program.slug + '/berita/' + berita.id) %>"
+        target="_blank" rel="noopener" class="share-btn share-fb">
+        <i class="fab fa-facebook"></i> Facebook
+      </a>
+      <button onclick="navigator.clipboard.writeText(window.location.href).then(()=>alert('Link disalin!'))" class="share-btn share-cp">
+        <i class="fas fa-link"></i> Salin Link
+      </button>
+    </div>
+    <a href="/move/<%= program.slug %>" class="art-back-btn">
+      <i class="fas fa-arrow-left"></i> Kembali ke MOVE <%= program.nama %>
+    </a>
+  </div>
+
+  <!-- Berita lainnya dari program yang sama -->
+  <% if (beritaLain && beritaLain.length > 0) { %>
+    <div style="margin-top:48px">
+      <h3 class="related-title"><i class="fas fa-newspaper" style="color:<%= program.warna1 %>;margin-right:8px"></i>Berita Lainnya</h3>
+      <div class="related-grid">
+        <% beritaLain.forEach(function(bl){ %>
+          <a href="/move/<%= program.slug %>/berita/<%= bl.id %>" class="rel-card">
+            <div class="rel-card-img">
+              <% if (bl.gambar) { %>
+                <img src="/uploads/<%= bl.gambar %>" alt="<%= bl.judul %>" loading="lazy">
+              <% } else { %>
+                <div class="rel-card-ph" style="background:<%= program.gradient||'linear-gradient(135deg,#1e3a5f,#1a56db)' %>">
+                  <i class="fas fa-newspaper"></i>
+                </div>
+              <% } %>
+            </div>
+            <div class="rel-card-body">
+              <h5 class="rel-card-title"><%= bl.judul %></h5>
+              <span class="rel-card-date"><i class="fas fa-calendar-alt mr-1"></i><%= new Date(bl.created_at).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}) %></span>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  <% } %>
+
+</div><!-- .article-wrap -->
+
+<script src="/assets/vendor/bootstrap5/bootstrap.bundle.min.js"></script>
+</body>
+</html>

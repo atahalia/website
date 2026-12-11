@@ -1050,46 +1050,227 @@
 
 <!-- ═══ BERITA TERBARU ══════════════════════════════════════════════ -->
 <% if (allBerita && allBerita.length > 0) { %>
-<section class="section-pad" style="background:#fff">
+<!-- ═══ BERITA TERBARU ══════════════════════════════════════════════ -->
+<section class="section-pad bn-section" id="berita-move">
   <div class="container">
-    <div class="section-label"><i class="fas fa-newspaper"></i> Berita Terbaru</div>
-    <h2 class="section-title mb-2">Update dari Semua Program MOVE</h2>
-    <p style="color:#64748b;font-size:.95rem;line-height:1.7;margin-bottom:40px">Informasi kegiatan terkini dari seluruh jurusan.</p>
-    <div class="row">
-      <% allBerita.forEach(function(b, idx){ %>
-        <% if (idx === 0) { %>
-          <div class="col-lg-6 mb-4">
-            <div style="background:#fff;border-radius:20px;overflow:hidden;border:1px solid #e8edf4;height:100%">
-              <% if (b.gambar) { %><div style="aspect-ratio:16/9;overflow:hidden"><img src="/uploads/<%= b.gambar %>" alt="<%= b.judul %>" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>
-              <% } else { %><div style="aspect-ratio:16/9;background:<%= b.gradient||'linear-gradient(135deg,#1e3a5f,#1a56db)' %>;display:flex;align-items:center;justify-content:center"><i class="fas fa-newspaper" style="font-size:3rem;color:rgba(255,255,255,.4)"></i></div><% } %>
-              <div style="padding:24px">
-                <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
-                  <span style="background:<%= b.warna1 %>18;color:<%= b.warna1 %>;font-size:.72rem;font-weight:700;padding:3px 12px;border-radius:20px"><i class="fas fa-star" style="margin-right:4px"></i>Terbaru</span>
-                  <span style="background:#f1f5f9;color:#64748b;font-size:.7rem;padding:3px 10px;border-radius:20px">MOVE <%= singkatJurusan(b.program_nama) %></span>
-                </div>
-                <h4 style="font-weight:800;margin:0 0 8px;font-size:1.1rem;color:#0f172a"><%= b.judul %></h4>
-                <% if (b.ringkasan) { %><p style="font-size:.88rem;color:#64748b;line-height:1.6;margin-bottom:12px"><%= b.ringkasan %></p><% } %>
-                <span style="font-size:.8rem;color:#94a3b8"><i class="fas fa-calendar" style="margin-right:4px"></i><%= new Date(b.created_at).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}) %></span>
-              </div>
-            </div>
-          </div>
-        <% } else { %>
-          <div class="col-lg-2 col-md-4 mb-4">
-            <div style="background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e8edf4;height:100%">
-              <% if (b.gambar) { %><div style="aspect-ratio:16/9;overflow:hidden"><img src="/uploads/<%= b.gambar %>" alt="<%= b.judul %>" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>
-              <% } else { %><div style="aspect-ratio:16/9;background:<%= b.gradient||'linear-gradient(135deg,#1e3a5f,#1a56db)' %>;display:flex;align-items:center;justify-content:center"><i class="fas fa-newspaper" style="font-size:1.8rem;color:rgba(255,255,255,.4)"></i></div><% } %>
-              <div style="padding:14px">
-                <span style="background:<%= b.warna1 %>18;color:<%= b.warna1 %>;font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:10px;display:inline-block;margin-bottom:6px"><%= singkatJurusan(b.program_nama) %></span>
-                <h6 style="font-weight:700;font-size:.82rem;margin-bottom:4px;color:#0f172a"><%= b.judul %></h6>
-                <span style="font-size:.7rem;color:#94a3b8"><%= new Date(b.created_at).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}) %></span>
-              </div>
-            </div>
-          </div>
-        <% } %>
-      <% }) %>
+
+    <!-- Header -->
+    <div class="d-flex align-items-end justify-content-between flex-wrap mb-4" style="gap:12px">
+      <div>
+        <div class="section-label"><i class="fas fa-newspaper"></i> Berita Terbaru</div>
+        <h2 class="section-title mb-1">Update dari Semua Program MOVE</h2>
+        <p style="color:#64748b;font-size:.9rem;margin:0">Informasi kegiatan terkini dari seluruh jurusan.</p>
+      </div>
     </div>
+
+    <div class="bn-grid">
+
+      <!-- ── Berita utama (index 0) ── -->
+      <% var b0 = allBerita[0]; %>
+      <a href="/move/<%= b0.program_slug %>/berita/<%= b0.id %>" class="bn-featured">
+        <!-- Gambar -->
+        <div class="bn-featured-img">
+          <% if (b0.gambar) { %>
+            <img src="/uploads/<%= b0.gambar %>" alt="<%= b0.judul %>" loading="lazy">
+          <% } else { %>
+            <div class="bn-img-ph" style="background:<%= b0.gradient||'linear-gradient(135deg,#1e3a5f,#1a56db)' %>">
+              <i class="fas fa-newspaper"></i>
+            </div>
+          <% } %>
+          <div class="bn-featured-overlay"></div>
+          <span class="bn-featured-badge" style="background:<%= b0.warna1 %>">
+            <i class="fas fa-star" style="font-size:.6rem"></i> Berita Utama
+          </span>
+        </div>
+        <!-- Konten -->
+        <div class="bn-featured-body">
+          <div class="bn-meta">
+            <span class="bn-tag" style="background:<%= b0.warna1 %>18;color:<%= b0.warna1 %>">
+              MOVE <%= singkatJurusan(b0.program_nama) %>
+            </span>
+            <span class="bn-date">
+              <i class="fas fa-calendar-alt"></i>
+              <%= new Date(b0.created_at).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}) %>
+            </span>
+          </div>
+          <h3 class="bn-featured-title"><%= b0.judul %></h3>
+          <% if (b0.ringkasan) { %>
+            <p class="bn-featured-ringkasan"><%= b0.ringkasan.length > 160 ? b0.ringkasan.substring(0,160)+'…' : b0.ringkasan %></p>
+          <% } %>
+          <div class="bn-read-btn">
+            <i class="fas fa-book-open"></i> Baca Selengkapnya
+            <i class="fas fa-arrow-right bn-arrow"></i>
+          </div>
+        </div>
+      </a>
+
+      <!-- ── Berita lainnya (index 1-3) ── -->
+      <div class="bn-list">
+        <% for (var bi = 1; bi < allBerita.length; bi++) { %>
+          <% var bx = allBerita[bi]; %>
+          <a href="/move/<%= bx.program_slug %>/berita/<%= bx.id %>" class="bn-item">
+            <div class="bn-item-img">
+              <% if (bx.gambar) { %>
+                <img src="/uploads/<%= bx.gambar %>" alt="<%= bx.judul %>" loading="lazy">
+              <% } else { %>
+                <div class="bn-item-img-ph" style="background:<%= bx.gradient||'linear-gradient(135deg,#1e3a5f,#1a56db)' %>">
+                  <i class="fas fa-newspaper"></i>
+                </div>
+              <% } %>
+            </div>
+            <div class="bn-item-body">
+              <span class="bn-tag" style="background:<%= bx.warna1 %>18;color:<%= bx.warna1 %>">
+                MOVE <%= singkatJurusan(bx.program_nama) %>
+              </span>
+              <h5 class="bn-item-title"><%= bx.judul %></h5>
+              <% if (bx.ringkasan) { %>
+                <p class="bn-item-ringkasan"><%= bx.ringkasan.length > 90 ? bx.ringkasan.substring(0,90)+'…' : bx.ringkasan %></p>
+              <% } %>
+              <div class="bn-item-foot">
+                <span class="bn-date"><i class="fas fa-calendar-alt"></i> <%= new Date(bx.created_at).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}) %></span>
+                <span class="bn-read-link">Baca <i class="fas fa-arrow-right" style="font-size:.65rem"></i></span>
+              </div>
+            </div>
+          </a>
+        <% } %>
+      </div>
+
+    </div><!-- .bn-grid -->
   </div>
 </section>
+
+<style>
+/* ── Section ──────────────────────────────────────────────────── */
+.bn-section { background: linear-gradient(180deg,#fff 0%,#f8fafc 100%); }
+
+/* ── Grid layout ──────────────────────────────────────────────── */
+.bn-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 28px;
+  align-items: flex-start;
+}
+@media (max-width:991px) { .bn-grid { grid-template-columns: 1fr; } }
+
+/* ── Featured card ────────────────────────────────────────────── */
+.bn-featured {
+  display: flex; flex-direction: column;
+  border-radius: 24px; overflow: hidden;
+  border: 1px solid #e8edf4;
+  background: #fff;
+  text-decoration: none; color: inherit;
+  box-shadow: 0 4px 24px rgba(0,0,0,.07);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+.bn-featured:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 48px rgba(0,0,0,.12);
+  text-decoration: none; color: inherit;
+}
+.bn-featured:hover .bn-arrow { transform: translateX(5px); }
+.bn-featured:hover .bn-featured-img img { transform: scale(1.04); }
+
+.bn-featured-img {
+  position: relative; overflow: hidden;
+  aspect-ratio: 16/9;
+}
+.bn-featured-img img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform .4s ease;
+}
+.bn-img-ph {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3rem; color: rgba(255,255,255,.4);
+}
+.bn-featured-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.35) 0%, transparent 60%);
+}
+.bn-featured-badge {
+  position: absolute; top: 16px; left: 16px;
+  color: #fff; font-size: .7rem; font-weight: 800;
+  padding: 5px 12px; border-radius: 20px;
+  display: inline-flex; align-items: center; gap: 5px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}
+
+.bn-featured-body { padding: 24px 28px 28px; }
+.bn-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.bn-tag {
+  font-size: .7rem; font-weight: 700;
+  padding: 3px 10px; border-radius: 20px;
+}
+.bn-date { font-size: .75rem; color: #94a3b8; display: flex; align-items: center; gap: 5px; }
+.bn-featured-title {
+  font-size: 1.3rem; font-weight: 800; color: #0f172a;
+  line-height: 1.35; margin-bottom: 10px;
+}
+.bn-featured-ringkasan {
+  font-size: .88rem; color: #64748b; line-height: 1.7; margin-bottom: 20px;
+}
+.bn-read-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #1e3a5f; color: #fff;
+  font-size: .82rem; font-weight: 700;
+  padding: 10px 20px; border-radius: 30px;
+  transition: background .2s;
+}
+.bn-featured:hover .bn-read-btn { background: #1a56db; }
+.bn-arrow { transition: transform .25s ease; }
+
+/* ── List berita kanan ────────────────────────────────────────── */
+.bn-list {
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+.bn-item {
+  display: flex; gap: 14px; align-items: flex-start;
+  background: #fff; border-radius: 16px;
+  border: 1px solid #e8edf4;
+  padding: 14px;
+  text-decoration: none; color: inherit;
+  transition: transform .25s, box-shadow .25s, border-color .25s;
+  box-shadow: 0 2px 8px rgba(0,0,0,.04);
+}
+.bn-item:hover {
+  transform: translateX(4px);
+  box-shadow: 0 6px 24px rgba(0,0,0,.09);
+  border-color: #cbd5e1;
+  text-decoration: none; color: inherit;
+}
+.bn-item:hover .bn-read-link { opacity: 1; transform: translateX(3px); }
+
+.bn-item-img {
+  flex-shrink: 0; width: 100px; height: 72px;
+  border-radius: 10px; overflow: hidden; background: #f1f5f9;
+}
+.bn-item-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bn-item-img-ph {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; color: rgba(255,255,255,.5);
+}
+
+.bn-item-body { flex: 1; min-width: 0; }
+.bn-item-title {
+  font-size: .88rem; font-weight: 700; color: #0f172a;
+  line-height: 1.4; margin: 5px 0 4px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.bn-item-ringkasan {
+  font-size: .76rem; color: #64748b; line-height: 1.5; margin-bottom: 8px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.bn-item-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.bn-read-link {
+  font-size: .72rem; font-weight: 700; color: #1e3a5f;
+  opacity: 0; transition: opacity .2s, transform .2s;
+  display: flex; align-items: center; gap: 4px;
+}
+</style>
 <% } %>
 
 <!-- ═══ GALERI KEGIATAN ═════════════════════════════════════════════ -->

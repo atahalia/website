@@ -65,7 +65,6 @@
                 <button type="button" class="tab-btn" data-tab="visi">🎯 Visi</button>
                 <button type="button" class="tab-btn" data-tab="misi">🚀 Misi</button>
                 <button type="button" class="tab-btn" data-tab="langkah">⚙️ Cara Kerja</button>
-                <button type="button" class="tab-btn" data-tab="video">🎬 Video</button>
                 <button type="button" class="tab-btn" data-tab="pembahasan">🖼️ Gambar Pembahasan</button>
               </div>
 
@@ -136,60 +135,6 @@ Mengembangkan kompetensi siswa melalui praktik lapangan
                       </div>
                     </div>
                   <% } %>
-                </div>
-              </div>
-
-              <!-- Tab: Video -->
-              <div class="card shadow-sm mb-4 tab-pane" id="tab-video" style="border-radius:0 8px 8px 8px">
-                <div class="card-body">
-                  <p class="text-muted mb-3" style="font-size:.85rem">Tambahkan hingga 5 video YouTube untuk ditampilkan di halaman MOVE. Video 1 wajib diisi sebagai video utama.</p>
-
-                  <div class="form-group">
-                    <label class="font-weight-bold" style="font-size:.85rem">Video YouTube #1 <small class="text-danger">*wajib (video utama)</small></label>
-                    <input type="text" name="move_video_1" class="form-control"
-                      placeholder="https://www.youtube.com/watch?v=..."
-                      value="<%= settings['move_video_1'] || '' %>">
-                    <small class="text-muted mt-1 d-block">Format yang didukung: youtube.com/watch?v=ID atau youtu.be/ID</small>
-                  </div>
-
-                  <div class="form-group">
-                    <label class="font-weight-bold" style="font-size:.85rem">Video YouTube #2 <small class="text-muted font-weight-normal">(opsional)</small></label>
-                    <input type="text" name="move_video_2" class="form-control"
-                      placeholder="https://www.youtube.com/watch?v=..."
-                      value="<%= settings['move_video_2'] || '' %>">
-                    <small class="text-muted mt-1 d-block">Format yang didukung: youtube.com/watch?v=ID atau youtu.be/ID</small>
-                  </div>
-
-                  <div class="form-group">
-                    <label class="font-weight-bold" style="font-size:.85rem">Video YouTube #3 <small class="text-muted font-weight-normal">(opsional)</small></label>
-                    <input type="text" name="move_video_3" class="form-control"
-                      placeholder="https://www.youtube.com/watch?v=..."
-                      value="<%= settings['move_video_3'] || '' %>">
-                    <small class="text-muted mt-1 d-block">Format yang didukung: youtube.com/watch?v=ID atau youtu.be/ID</small>
-                  </div>
-
-                  <div class="form-group">
-                    <label class="font-weight-bold" style="font-size:.85rem">Video YouTube #4 <small class="text-muted font-weight-normal">(opsional)</small></label>
-                    <input type="text" name="move_video_4" class="form-control"
-                      placeholder="https://www.youtube.com/watch?v=..."
-                      value="<%= settings['move_video_4'] || '' %>">
-                    <small class="text-muted mt-1 d-block">Format yang didukung: youtube.com/watch?v=ID atau youtu.be/ID</small>
-                  </div>
-
-                  <div class="form-group mb-0">
-                    <label class="font-weight-bold" style="font-size:.85rem">Video YouTube #5 <small class="text-muted font-weight-normal">(opsional)</small></label>
-                    <input type="text" name="move_video_5" class="form-control"
-                      placeholder="https://www.youtube.com/watch?v=..."
-                      value="<%= settings['move_video_5'] || '' %>">
-                    <small class="text-muted mt-1 d-block">Format yang didukung: youtube.com/watch?v=ID atau youtu.be/ID</small>
-                  </div>
-                </div>
-              </div>
-
-              <div class="card shadow mb-4">
-                <div class="card-body d-flex" style="gap:12px">
-                  <button type="submit" class="btn btn-primary btn-lg flex-fill"><i class="fas fa-save mr-2"></i>Simpan Semua Perubahan</button>
-                  <a href="/admin/move" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i>Kembali</a>
                 </div>
               </div>
 
@@ -277,6 +222,13 @@ Mengembangkan kompetensi siswa melalui praktik lapangan
                 </div>
               </div>
 
+              <div class="card shadow mb-4" id="card-save-btn">
+                <div class="card-body d-flex" style="gap:12px">
+                  <button type="submit" class="btn btn-primary btn-lg flex-fill"><i class="fas fa-save mr-2"></i>Simpan Semua Perubahan</button>
+                  <a href="/admin/move" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i>Kembali</a>
+                </div>
+              </div>
+
             </div>
 
             <!-- Kolom kanan: preview -->
@@ -319,7 +271,14 @@ Mengembangkan kompetensi siswa melalui praktik lapangan
       document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
       document.querySelectorAll('.tab-pane').forEach(function(p){ p.classList.remove('active'); });
       this.classList.add('active');
-      document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+      var tabId = this.dataset.tab;
+      document.getElementById('tab-' + tabId).classList.add('active');
+      
+      // Hide save button on pembahasan tab (karena punya form sendiri)
+      var saveBtn = document.getElementById('card-save-btn');
+      if (saveBtn) {
+        saveBtn.style.display = (tabId === 'pembahasan') ? 'none' : 'block';
+      }
     });
   });
 
@@ -361,6 +320,8 @@ Mengembangkan kompetensi siswa melalui praktik lapangan
     var tabPane = document.getElementById('tab-pembahasan');
     if (tabBtn) tabBtn.classList.add('active');
     if (tabPane) tabPane.classList.add('active');
+    var saveBtn = document.getElementById('card-save-btn');
+    if (saveBtn) saveBtn.style.display = 'none';
     setTimeout(function(){ tabPane && tabPane.scrollIntoView({ behavior:'smooth', block:'start' }); }, 200);
   }
 </script>

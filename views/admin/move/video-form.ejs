@@ -68,11 +68,13 @@
                       URL YouTube <span class="text-danger">*</span>
                     </label>
                     <input type="text" name="url_youtube" id="urlInput" class="form-control"
-                      placeholder="https://www.youtube.com/watch?v=... atau https://youtu.be/..."
+                      placeholder="https://www.youtube.com/watch?v=... atau https://youtu.be/... atau https://www.youtube.com/shorts/..."
                       value="<%= video ? video.url_youtube : '' %>" required>
                     <small class="text-muted">
                       Format yang didukung:
-                      <code>youtube.com/watch?v=ID</code> atau <code>youtu.be/ID</code>
+                      <code>youtube.com/watch?v=ID</code>,
+                      <code>youtu.be/ID</code>, atau
+                      <code>youtube.com/shorts/ID</code>
                     </small>
                   </div>
 
@@ -166,12 +168,26 @@
 
   function getVideoId(url) {
     if (!url) return '';
+    // Format: youtube.com/shorts/ID
+    var shortsIdx = url.indexOf('youtube.com/shorts/');
+    if (shortsIdx >= 0) {
+      var afterShorts = url.substring(shortsIdx + 19);
+      var slashIdx = afterShorts.indexOf('/');
+      var qIdx0    = afterShorts.indexOf('?');
+      var endIdx = Math.min(
+        slashIdx >= 0 ? slashIdx : afterShorts.length,
+        qIdx0    >= 0 ? qIdx0    : afterShorts.length
+      );
+      return afterShorts.substring(0, endIdx);
+    }
+    // Format: youtube.com/watch?v=ID
     var wIdx = url.indexOf('v=');
     if (wIdx >= 0) {
       var after = url.substring(wIdx + 2);
       var amp   = after.indexOf('&');
       return amp >= 0 ? after.substring(0, amp) : after;
     }
+    // Format: youtu.be/ID
     var beIdx = url.indexOf('youtu.be/');
     if (beIdx >= 0) {
       var after2 = url.substring(beIdx + 9);

@@ -748,12 +748,29 @@ exports.moveIndex = async (req, res) => {
       allMoveVideos = videoRows.map(function(v) {
         var rawUrl = v.url_youtube || '';
         var vId = '';
-        var wIdx = rawUrl.indexOf('v=');
-        if (wIdx >= 0) {
-          var afterW = rawUrl.substring(wIdx + 2);
-          var ampIdx = afterW.indexOf('&');
-          vId = ampIdx >= 0 ? afterW.substring(0, ampIdx) : afterW;
-        } else {
+        // Format: youtube.com/shorts/ID
+        var shortsIdx = rawUrl.indexOf('youtube.com/shorts/');
+        if (shortsIdx >= 0) {
+          var afterShorts = rawUrl.substring(shortsIdx + 19);
+          var slashIdx = afterShorts.indexOf('/');
+          var qIdx0 = afterShorts.indexOf('?');
+          var endIdx = Math.min(
+            slashIdx >= 0 ? slashIdx : afterShorts.length,
+            qIdx0  >= 0 ? qIdx0  : afterShorts.length
+          );
+          vId = afterShorts.substring(0, endIdx);
+        }
+        // Format: youtube.com/watch?v=ID
+        if (!vId) {
+          var wIdx = rawUrl.indexOf('v=');
+          if (wIdx >= 0) {
+            var afterW = rawUrl.substring(wIdx + 2);
+            var ampIdx = afterW.indexOf('&');
+            vId = ampIdx >= 0 ? afterW.substring(0, ampIdx) : afterW;
+          }
+        }
+        // Format: youtu.be/ID
+        if (!vId) {
           var beIdx = rawUrl.indexOf('youtu.be/');
           if (beIdx >= 0) {
             var afterBe = rawUrl.substring(beIdx + 9);

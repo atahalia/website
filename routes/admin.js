@@ -452,6 +452,15 @@ router.get('/move/mitra/:id/edit', isAuthenticated, validateIdParam, moveMitraCo
 router.post('/move/mitra/:id/edit', isAuthenticated, csrfProtect, uploadLimiter, validateIdParam, moveMitraController.update);
 router.post('/move/mitra/:id/delete', isAuthenticated, csrfProtect, validateIdParam, moveMitraController.delete);
 
+// MOVE Video
+const moveVideoController = require('../controllers/moveVideoController');
+router.get('/move/video', isAuthenticated, moveVideoController.index);
+router.get('/move/video/create', isAuthenticated, moveVideoController.createPage);
+router.post('/move/video/create', isAuthenticated, csrfProtect, moveVideoController.create);
+router.get('/move/video/:id/edit', isAuthenticated, validateIdParam, moveVideoController.editPage);
+router.post('/move/video/:id/edit', isAuthenticated, csrfProtect, validateIdParam, moveVideoController.update);
+router.post('/move/video/:id/delete', isAuthenticated, csrfProtect, validateIdParam, moveVideoController.delete);
+
 // Program info
 router.get('/move/:id/edit',  isAuthenticated, validateIdParam, moveAdminController.editPage);
 router.post('/move/:id/edit', isAuthenticated, csrfProtect, validateIdParam, moveAdminController.editSave);

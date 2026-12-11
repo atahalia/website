@@ -235,36 +235,292 @@
 </section>
 
 <!-- ═══ VIDEO MOVE ══════════════════════════════════════════════════ -->
-<section class="section-pad" style="background:#f8fafc">
+<section class="section-pad" style="background:#f8fafc" id="video-move">
   <div class="container">
     <div class="text-center mb-5">
       <div class="section-label justify-content-center"><i class="fab fa-youtube"></i> Video</div>
       <h2 class="section-title">Video Program MOVE</h2>
       <p style="color:#64748b;max-width:540px;margin:12px auto 0;line-height:1.7">Saksikan langsung aksi nyata program MOVE SMKN 1 Kras.</p>
     </div>
-    <% if (tentang.move_videos && tentang.move_videos.length > 0) { %>
-      <div class="row">
-        <% for (var vi = 0; vi < tentang.move_videos.length; vi++) { %>
-          <% var colClass = tentang.move_videos.length === 1 ? 'col-12' : tentang.move_videos.length === 2 ? 'col-md-6' : 'col-md-6 col-lg-4'; %>
-          <div class="<%= colClass %> mb-4">
-            <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.1)">
-              <iframe src="<%= tentang.move_videos[vi] %>" title="Video MOVE SMKN 1 Kras" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+
+    <% if (allMoveVideos && allMoveVideos.length > 0) { %>
+
+      <% if (allMoveVideos.length === 1) { %>
+        <!-- ── Hanya 1 video: tampil penuh ── -->
+        <div style="max-width:860px;margin:0 auto">
+          <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.13)">
+            <iframe src="<%= allMoveVideos[0].embedUrl %>"
+              title="<%= allMoveVideos[0].judul %>"
+              style="position:absolute;top:0;left:0;width:100%;height:100%;border:0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen loading="lazy"></iframe>
+          </div>
+          <% if (allMoveVideos[0].judul) { %>
+            <p style="text-align:center;margin-top:14px;font-weight:600;color:#1e3a5f;font-size:.95rem"><%= allMoveVideos[0].judul %></p>
+          <% } %>
+        </div>
+
+      <% } else { %>
+        <!-- ── 2+ video: layout besar kiri + thumbnail slider kanan ── -->
+        <div class="mv-layout">
+
+          <!-- Video utama -->
+          <div class="mv-main">
+            <div class="mv-player" id="mvPlayer">
+              <iframe id="mvMainIframe"
+                src="<%= allMoveVideos[0].embedUrl %>"
+                title="<%= allMoveVideos[0].judul %>"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen loading="lazy"></iframe>
+            </div>
+            <div class="mv-info" id="mvInfo">
+              <span class="mv-badge"><i class="fab fa-youtube"></i> Sedang diputar</span>
+              <div class="mv-title" id="mvTitle"><%= allMoveVideos[0].judul %></div>
+              <% if (allMoveVideos[0].deskripsi) { %>
+                <div class="mv-desc" id="mvDesc"><%= allMoveVideos[0].deskripsi %></div>
+              <% } else { %>
+                <div class="mv-desc" id="mvDesc"></div>
+              <% } %>
             </div>
           </div>
-        <% } %>
-      </div>
+
+          <!-- Sidebar playlist / slider -->
+          <div class="mv-sidebar">
+            <div class="mv-sidebar-head">
+              <i class="fas fa-list"></i> Semua Video
+              <span class="mv-count"><%= allMoveVideos.length %> video</span>
+            </div>
+
+            <!-- Tombol geser (prev/next) — muncul jika video > 4 -->
+            <% if (allMoveVideos.length > 4) { %>
+              <div class="mv-nav">
+                <button class="mv-nav-btn" id="mvPrev" onclick="mvScroll(-1)" title="Sebelumnya">
+                  <i class="fas fa-chevron-up"></i>
+                </button>
+                <button class="mv-nav-btn" id="mvNext" onclick="mvScroll(1)" title="Berikutnya">
+                  <i class="fas fa-chevron-down"></i>
+                </button>
+              </div>
+            <% } %>
+
+            <div class="mv-list" id="mvList">
+              <% allMoveVideos.forEach(function(v, vi) { %>
+                <div class="mv-item <%= vi === 0 ? 'active' : '' %>"
+                  data-idx="<%= vi %>"
+                  data-embed="<%= v.embedUrl %>"
+                  data-title="<%= v.judul.replace(/"/g, '&quot;') %>"
+                  data-desc="<%= (v.deskripsi || '').replace(/"/g, '&quot;') %>"
+                  onclick="mvPlay(this)">
+                  <div class="mv-item-thumb">
+                    <% if (v.thumbUrl) { %>
+                      <img src="<%= v.thumbUrl %>" alt="<%= v.judul %>" loading="lazy">
+                    <% } else { %>
+                      <div class="mv-item-thumb-ph"><i class="fab fa-youtube"></i></div>
+                    <% } %>
+                    <div class="mv-item-play"><i class="fas fa-play"></i></div>
+                    <div class="mv-item-num"><%= vi + 1 %></div>
+                  </div>
+                  <div class="mv-item-info">
+                    <div class="mv-item-title"><%= v.judul %></div>
+                    <% if (v.deskripsi) { %>
+                      <div class="mv-item-desc"><%= v.deskripsi.length > 60 ? v.deskripsi.substring(0,60)+'…' : v.deskripsi %></div>
+                    <% } %>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          </div>
+
+        </div><!-- .mv-layout -->
+      <% } %>
+
     <% } else { %>
+      <!-- Belum ada video -->
       <div style="max-width:800px;margin:0 auto;border-radius:20px;border:2px dashed #e2e8f0;background:#fff;padding:60px 40px;text-align:center">
         <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#fee2e2,#fecaca);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2rem;color:#ef4444">
           <i class="fab fa-youtube"></i>
         </div>
         <h4 style="font-weight:800;color:#0f172a;margin-bottom:8px">Video Segera Hadir</h4>
-        <p style="color:#64748b;max-width:400px;margin:0 auto 20px;font-size:.9rem;line-height:1.7">Video dokumentasi program MOVE sedang disiapkan. Admin dapat mengatur URL video di halaman pengaturan MOVE.</p>
-        <a href="/admin/move/tentang" style="display:inline-flex;align-items:center;gap:8px;background:#1e3a5f;color:#fff;padding:10px 24px;border-radius:40px;font-weight:600;font-size:.85rem;text-decoration:none"><i class="fas fa-cog"></i> Atur Video (Admin)</a>
+        <p style="color:#64748b;max-width:400px;margin:0 auto 20px;font-size:.9rem;line-height:1.7">Video dokumentasi program MOVE sedang disiapkan. Admin dapat menambahkan video di halaman kelola video.</p>
+        <a href="/admin/move/video" style="display:inline-flex;align-items:center;gap:8px;background:#1e3a5f;color:#fff;padding:10px 24px;border-radius:40px;font-weight:600;font-size:.85rem;text-decoration:none"><i class="fas fa-video"></i> Kelola Video (Admin)</a>
       </div>
     <% } %>
+
   </div>
 </section>
+
+<style>
+/* ── Layout utama video MOVE ───────────────────────────────────── */
+.mv-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 20px;
+  align-items: flex-start;
+}
+@media (max-width: 991px) {
+  .mv-layout { grid-template-columns: 1fr; }
+}
+
+/* ── Video player utama ──── */
+.mv-main { flex: 1; }
+.mv-player {
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.14);
+  background: #0f172a;
+}
+.mv-player iframe {
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%; border: 0;
+}
+.mv-info {
+  margin-top: 14px;
+  padding: 16px 20px;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #e8edf4;
+}
+.mv-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #fee2e2; color: #ef4444;
+  font-size: .72rem; font-weight: 700;
+  padding: 3px 10px; border-radius: 20px;
+  margin-bottom: 8px;
+}
+.mv-title {
+  font-weight: 700; font-size: 1rem; color: #0f172a; line-height: 1.4;
+  margin-bottom: 4px;
+}
+.mv-desc { font-size: .85rem; color: #64748b; line-height: 1.6; }
+
+/* ── Sidebar playlist ─────── */
+.mv-sidebar {
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid #e8edf4;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,.06);
+  position: relative;
+}
+.mv-sidebar-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px;
+  background: #1e3a5f; color: #fff;
+  font-size: .85rem; font-weight: 700;
+}
+.mv-count {
+  font-size: .75rem; font-weight: 600; opacity: .7;
+  background: rgba(255,255,255,.18); padding: 2px 8px; border-radius: 20px;
+}
+
+/* ── Tombol nav ───────────── */
+.mv-nav {
+  display: flex; gap: 6px; justify-content: flex-end;
+  padding: 8px 12px 0;
+}
+.mv-nav-btn {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid #e2e8f0; background: #f8fafc;
+  color: #64748b; cursor: pointer; font-size: .75rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .2s;
+}
+.mv-nav-btn:hover { background: #1e3a5f; color: #fff; border-color: #1e3a5f; }
+
+/* ── List video ───────────── */
+.mv-list {
+  max-height: 420px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  padding: 8px 0;
+}
+.mv-list::-webkit-scrollbar { width: 4px; }
+.mv-list::-webkit-scrollbar-track { background: #f1f5f9; }
+.mv-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+.mv-item {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: background .18s;
+  border-left: 3px solid transparent;
+}
+.mv-item:hover { background: #f1f5f9; }
+.mv-item.active {
+  background: #eff6ff;
+  border-left-color: #1e3a5f;
+}
+
+.mv-item-thumb {
+  position: relative; flex-shrink: 0;
+  width: 100px; height: 56px;
+  border-radius: 8px; overflow: hidden;
+  background: #0f172a;
+}
+.mv-item-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mv-item-thumb-ph {
+  width: 100%; height: 100%; display: flex;
+  align-items: center; justify-content: center;
+  color: rgba(255,255,255,.4); font-size: 1.3rem;
+}
+.mv-item-play {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: .8rem;
+  background: rgba(0,0,0,.3);
+  opacity: 0; transition: opacity .18s;
+}
+.mv-item:hover .mv-item-play,
+.mv-item.active .mv-item-play { opacity: 1; }
+.mv-item-num {
+  position: absolute; bottom: 3px; right: 5px;
+  background: rgba(0,0,0,.55); color: #fff;
+  font-size: .65rem; font-weight: 700;
+  padding: 1px 5px; border-radius: 4px;
+}
+
+.mv-item-info { flex: 1; min-width: 0; }
+.mv-item-title {
+  font-size: .82rem; font-weight: 600; color: #1e293b; line-height: 1.35;
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.mv-item-desc { font-size: .74rem; color: #94a3b8; margin-top: 3px; line-height: 1.4; }
+</style>
+
+<script>
+(function() {
+  /* ── Fungsi ganti video utama ── */
+  window.mvPlay = function(el) {
+    var items = document.querySelectorAll('.mv-item');
+    items.forEach(function(it) { it.classList.remove('active'); });
+    el.classList.add('active');
+
+    var iframe = document.getElementById('mvMainIframe');
+    var title  = document.getElementById('mvTitle');
+    var desc   = document.getElementById('mvDesc');
+
+    // Reset iframe src untuk stop video sebelumnya
+    iframe.src = '';
+    setTimeout(function() {
+      iframe.src = el.dataset.embed + '?autoplay=1';
+    }, 80);
+
+    if (title) title.textContent = el.dataset.title;
+    if (desc)  desc.textContent  = el.dataset.desc;
+  };
+
+  /* ── Scroll sidebar ── */
+  var ITEM_H = 78; // tinggi approx 1 item
+  window.mvScroll = function(dir) {
+    var list = document.getElementById('mvList');
+    if (!list) return;
+    list.scrollTop += dir * ITEM_H * 2;
+  };
+})();
+</script>
 
 <!-- ═══ SEMUA PROYEK ════════════════════════════════════════════════ -->
 <% if (allProyek && allProyek.length > 0) { %>

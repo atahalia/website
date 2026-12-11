@@ -740,6 +740,54 @@ exports.moveIndex = async (req, res) => {
       allMitra = mitraRows;
     } catch(e) { console.warn('move_mitra belum ada:', e.message); }
 
+    // Query video dari tabel move_video (prioritas utama)
+    // Fallback ke website_settings jika tabel belum ada
+    var allMoveVideos = [];
+    try {
+      const [videoRows] = await db.query("SELECT * FROM move_video WHERE status='aktif' ORDER BY urutan ASC, id ASC");
+      allMoveVideos = videoRows.map(function(v) {
+        var rawUrl = v.url_youtube || '';
+        var vId = '';
+        var wIdx = rawUrl.indexOf('v=');
+        if (wIdx >= 0) {
+          var afterW = rawUrl.substring(wIdx + 2);
+          var ampIdx = afterW.indexOf('&');
+          vId = ampIdx >= 0 ? afterW.substring(0, ampIdx) : afterW;
+        } else {
+          var beIdx = rawUrl.indexOf('youtu.be/');
+          if (beIdx >= 0) {
+            var afterBe = rawUrl.substring(beIdx + 9);
+            var qIdx = afterBe.indexOf('?');
+            vId = qIdx >= 0 ? afterBe.substring(0, qIdx) : afterBe;
+          }
+        }
+        return {
+          id:        v.id,
+          judul:     v.judul,
+          deskripsi: v.deskripsi || '',
+          embedUrl:  vId ? 'https://www.youtube.com/embed/' + vId : '',
+          videoId:   vId,
+          thumbUrl:  vId ? 'https://img.youtube.com/vi/' + vId + '/mqdefault.jpg' : ''
+        };
+      }).filter(function(v) { return v.embedUrl; });
+    } catch(e) {
+      // Tabel move_video belum ada — fallback ke website_settings
+      console.warn('move_video tabel belum ada, fallback ke settings:', e.message);
+      allMoveVideos = (tentang.move_videos || []).map(function(embedUrl, i) {
+        var vId = '';
+        var eidx = embedUrl.indexOf('/embed/');
+        if (eidx >= 0) vId = embedUrl.substring(eidx + 7);
+        return {
+          id: i + 1,
+          judul: 'Video MOVE ' + (i + 1),
+          deskripsi: '',
+          embedUrl: embedUrl,
+          videoId: vId,
+          thumbUrl: vId ? 'https://img.youtube.com/vi/' + vId + '/mqdefault.jpg' : ''
+        };
+      });
+    }
+
     res.render('frontend/move-index', {
       title: 'MOVE – Melayani Komunitas Via Edukasi',
       allJurusan,
@@ -749,6 +797,7 @@ exports.moveIndex = async (req, res) => {
       tentang,
       moveStats,
       allMitra,
+      allMoveVideos,
       singkatJurusan,
       detectPlatformEjs
     });

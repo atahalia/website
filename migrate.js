@@ -589,6 +589,17 @@ async function run() {
       UNIQUE KEY unique_sk_guru (sk_id, guru_id),
       KEY idx_guru_id (guru_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci`,
+
+    // Video MOVE (tabel dedicated — bisa tambah tak terbatas)
+    `CREATE TABLE IF NOT EXISTS move_video (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      judul VARCHAR(300) NOT NULL,
+      url_youtube VARCHAR(500) NOT NULL,
+      deskripsi TEXT,
+      urutan INT DEFAULT 0,
+      status ENUM('aktif','nonaktif') DEFAULT 'aktif',
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
   ];
 
   let ok = 0, skip = 0;

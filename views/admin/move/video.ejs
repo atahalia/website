@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title><%= title %> - Admin Panel</title>
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png?v=4">
+  <link href="/assets/vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+  <link href="/assets/css/sb-admin-2.min.css" rel="stylesheet">
+  <style>
+    .video-thumb { position:relative; width:120px; border-radius:8px; overflow:hidden; background:#0f172a; flex-shrink:0; }
+    .video-thumb img { width:100%; height:68px; object-fit:cover; display:block; }
+    .video-thumb .play-icon { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.4rem; background:rgba(0,0,0,.35); }
+  </style>
+</head>
+<body id="page-top">
+<div id="wrapper">
+  <%- include('../partials/sidebar') %>
+  <div id="content-wrapper" class="d-flex flex-column">
+    <div id="content">
+      <%- include('../partials/topbar', { user }) %>
+      <div class="container-fluid">
+
+        <nav aria-label="breadcrumb" class="mb-3">
+          <ol class="breadcrumb" style="background:transparent;padding:0;font-size:.85rem">
+            <li class="breadcrumb-item"><a href="/admin/move">Program MOVE</a></li>
+            <li class="breadcrumb-item active">Kelola Video</li>
+          </ol>
+        </nav>
+
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <div>
+            <h1 class="h3 mb-0 text-gray-800">
+              <i class="fab fa-youtube text-danger mr-2"></i>Kelola Video MOVE
+            </h1>
+            <p class="text-muted mb-0" style="font-size:.88rem">Video yang ditampilkan di section Video pada halaman utama MOVE.</p>
+          </div>
+          <a href="/admin/move/video/create" class="btn btn-primary btn-sm shadow-sm">
+            <i class="fas fa-plus fa-sm mr-1"></i> Tambah Video
+          </a>
+        </div>
+
+        <% if (success) { %>
+          <div class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle mr-2"></i> Video berhasil disimpan!
+            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+          </div>
+        <% } %>
+        <% if (error) { %>
+          <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-circle mr-2"></i> <%= error %>
+            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+          </div>
+        <% } %>
+
+        <div class="alert alert-info" style="border-radius:10px;font-size:.85rem;border:none;background:#eff6ff">
+          <i class="fas fa-info-circle mr-2 text-primary"></i>
+          <strong>Cara tampil di frontend:</strong> Video pertama (urutan terkecil / paling atas) akan tampil sebagai <strong>video utama besar</strong> di kiri. Video lainnya tampil sebagai <strong>thumbnail kecil</strong> di samping kanan, bisa digeser (slider).
+        </div>
+
+        <div class="card shadow mb-4">
+          <div class="card-body p-0">
+            <% if (videos && videos.length > 0) { %>
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead class="thead-light">
+                    <tr>
+                      <th style="width:55px" class="text-center">Urutan</th>
+                      <th style="width:140px">Thumbnail</th>
+                      <th>Judul</th>
+                      <th>Deskripsi</th>
+                      <th style="width:90px" class="text-center">Status</th>
+                      <th style="width:130px" class="text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% videos.forEach(function(v, vi) { %>
+                      <%
+                        var embedUrl = toEmbedUrl(v.url_youtube);
+                        var videoId = '';
+                        var eidx = embedUrl.indexOf('/embed/');
+                        if (eidx >= 0) videoId = embedUrl.substring(eidx + 7);
+                        var thumbUrl = videoId ? 'https://img.youtube.com/vi/' + videoId + '/mqdefault.jpg' : '';
+                      %>
+                      <tr>
+                        <td class="align-middle text-center">
+                          <% if (vi === 0) { %>
+                            <span class="badge badge-primary" title="Video utama (tampil besar)">★ 1</span>
+                          <% } else { %>
+                            <span class="text-muted"><%= v.urutan %></span>
+                          <% } %>
+                        </td>
+                        <td class="align-middle">
+                          <div class="video-thumb">
+                            <% if (thumbUrl) { %>
+                              <img src="<%= thumbUrl %>" alt="<%= v.judul %>" loading="lazy">
+                            <% } else { %>
+                              <div style="height:68px;background:#1e3a5f;display:flex;align-items:center;justify-content:center">
+                                <i class="fab fa-youtube fa-2x text-white opacity-50"></i>
+                              </div>
+                            <% } %>
+                            <div class="play-icon"><i class="fas fa-play-circle"></i></div>
+                          </div>
+                        </td>
+                        <td class="align-middle">
+                          <div class="font-weight-bold" style="font-size:.9rem"><%= v.judul %></div>
+                          <div style="font-size:.78rem;color:#94a3b8;margin-top:2px"><%= v.url_youtube.length > 60 ? v.url_youtube.substring(0,60)+'...' : v.url_youtube %></div>
+                        </td>
+                        <td class="align-middle" style="font-size:.85rem;color:#64748b">
+                          <%= v.deskripsi ? v.deskripsi.substring(0, 80) : '-' %><%= v.deskripsi && v.deskripsi.length > 80 ? '...' : '' %>
+                        </td>
+                        <td class="align-middle text-center">
+                          <span class="badge <%= v.status === 'aktif' ? 'badge-success' : 'badge-secondary' %>">
+                            <%= v.status %>
+                          </span>
+                        </td>
+                        <td class="align-middle text-center">
+                          <div class="d-flex justify-content-center" style="gap:6px">
+                            <a href="/admin/move/video/<%= v.id %>/edit" class="btn btn-sm btn-info text-white" title="Edit">
+                              <i class="fas fa-edit"></i>
+                            </a>
+                            <form action="/admin/move/video/<%= v.id %>/delete" method="POST" style="margin:0">
+                              <input type="hidden" name="_csrf" value="<%= (typeof csrfToken !== 'undefined') ? csrfToken : '' %>">
+                              <button type="submit" class="btn btn-sm btn-danger" title="Hapus"
+                                onclick="return confirm('Hapus video &quot;<%= v.judul.replace(/'/g, '\\\'') %>&quot;?')">
+                                <i class="fas fa-trash"></i>
+                              </button>
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            <% } else { %>
+              <div class="text-center py-5">
+                <i class="fab fa-youtube fa-3x text-muted mb-3 d-block"></i>
+                <p class="text-muted mb-3">Belum ada video. Tambahkan video YouTube pertama.</p>
+                <a href="/admin/move/video/create" class="btn btn-primary btn-sm">
+                  <i class="fas fa-plus mr-1"></i> Tambah Video
+                </a>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+        <div class="text-muted" style="font-size:.8rem">
+          <i class="fas fa-lightbulb mr-1"></i>
+          Tips: atur nomor <strong>Urutan</strong> untuk menentukan posisi tampil. Video dengan urutan terkecil tampil paling atas (menjadi video utama besar).
+        </div>
+
+      </div>
+    </div>
+    <%- include('../partials/footer') %>
+  </div>
+</div>
+<script src="/assets/vendor/jquery/jquery.min.js"></script>
+<script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/sb-admin-2.min.js"></script>
+</body>
+</html>

@@ -665,6 +665,7 @@
 .pb-img-block {
   margin-top: 32px;
   text-align: center;
+  overflow: visible;
 }
 .pb-img {
   max-width: 600px;
@@ -675,6 +676,16 @@
   border-radius: 16px;
   border: 1px solid #e8edf4;
   box-shadow: 0 4px 24px rgba(0,0,0,.07);
+}
+@media (max-width: 576px) {
+  .pb-img {
+    max-width: 100%;
+    border-radius: 10px;
+  }
+  .pb-img-block {
+    margin-top: 20px;
+    padding: 0 4px;
+  }
 }
 .pb-img-zoomable {
   cursor: zoom-in;

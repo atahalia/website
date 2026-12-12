@@ -80,7 +80,15 @@ exports.index = async (req, res) => {
   try {
     const [siswa] = await db.query(`
       SELECT * FROM siswa 
-      ORDER BY kelas, nama
+      ORDER BY
+        CASE
+          WHEN kelas LIKE 'X %'   OR kelas = 'X'   THEN 1
+          WHEN kelas LIKE 'XI %'  OR kelas = 'XI'  THEN 2
+          WHEN kelas LIKE 'XII %' OR kelas = 'XII' THEN 3
+          ELSE 4
+        END,
+        kelas,
+        nama
     `);
     
     res.render('admin/siswa/index', {

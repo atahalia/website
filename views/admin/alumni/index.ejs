@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title><%= title %> - Admin Panel</title>
+    <link rel="icon" type="image/png" href="/assets/img/favicon.png?v=4">
+    <link href="/assets/vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+    <link href="/assets/css/sb-admin-2.min.css" rel="stylesheet">
+</head>
+<body id="page-top">
+<div id="wrapper">
+    <%- include('../partials/sidebar') %>
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <%- include('../partials/topbar', { user }) %>
+            <div class="container-fluid">
+
+                <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                    <h1 class="h3 mb-0 text-gray-800">Data Alumni</h1>
+                </div>
+
+                <% if (success == 1) { %>
+                <div class="alert alert-success alert-dismissible fade show">
+                    Data berhasil diperbarui.
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                </div>
+                <% } %>
+
+                <!-- Statistik -->
+                <div class="row mb-4">
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card border-left-primary shadow h-100 py-2">
+                            <div class="card-body">
+                                <div class="row no-gutters align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Alumni</div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800"><%= stats.total || 0 %></div>
+                                    </div>
+                                    <div class="col-auto"><i class="fas fa-users fa-2x text-gray-300"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card border-left-warning shadow h-100 py-2">
+                            <div class="card-body">
+                                <div class="row no-gutters align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Pending</div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800"><%= stats.pending || 0 %></div>
+                                    </div>
+                                    <div class="col-auto"><i class="fas fa-clock fa-2x text-gray-300"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card border-left-success shadow h-100 py-2">
+                            <div class="card-body">
+                                <div class="row no-gutters align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Disetujui</div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800"><%= stats.disetujui || 0 %></div>
+                                    </div>
+                                    <div class="col-auto"><i class="fas fa-check-circle fa-2x text-gray-300"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card border-left-danger shadow h-100 py-2">
+                            <div class="card-body">
+                                <div class="row no-gutters align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Ditolak</div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800"><%= stats.ditolak || 0 %></div>
+                                    </div>
+                                    <div class="col-auto"><i class="fas fa-times-circle fa-2x text-gray-300"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter -->
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 d-flex align-items-center justify-content-between">
+                        <h6 class="m-0 font-weight-bold text-primary">Daftar Alumni</h6>
+                        <div>
+                            <a href="/admin/alumni?status=semua" class="btn btn-sm <%= filter==='semua'?'btn-primary':'btn-outline-primary' %> mr-1">Semua</a>
+                            <a href="/admin/alumni?status=pending" class="btn btn-sm <%= filter==='pending'?'btn-warning':'btn-outline-warning' %> mr-1">Pending</a>
+                            <a href="/admin/alumni?status=disetujui" class="btn btn-sm <%= filter==='disetujui'?'btn-success':'btn-outline-success' %> mr-1">Disetujui</a>
+                            <a href="/admin/alumni?status=ditolak" class="btn btn-sm <%= filter==='ditolak'?'btn-danger':'btn-outline-danger' %>">Ditolak</a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover" id="tblAlumni" width="100%">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th style="width:50px">#</th>
+                                        <th style="width:60px">Foto</th>
+                                        <th>Nama</th>
+                                        <th>NISN</th>
+                                        <th>Tahun Lulus</th>
+                                        <th>Jurusan</th>
+                                        <th>Pekerjaan</th>
+                                        <th>Kota</th>
+                                        <th>Status</th>
+                                        <th style="width:160px">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% if (alumni && alumni.length > 0) { %>
+                                    <% alumni.forEach(function(a, idx) { %>
+                                    <tr>
+                                        <td><%= idx + 1 %></td>
+                                        <td class="text-center">
+                                            <% if (a.foto) { %>
+                                            <img src="/uploads/<%= a.foto %>" style="width:40px;height:40px;border-radius:50%;object-fit:cover;cursor:zoom-in;transition:transform .15s" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='scale(1)'" onclick="zoomAlumniFoto(this,'<%= a.nama %>')" title="Klik untuk perbesar">
+                                            <% } else { %>
+                                            <div style="width:40px;height:40px;background:#e2e8f0;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                                                <i class="fas fa-user text-muted"></i>
+                                            </div>
+                                            <% } %>
+                                        </td>
+                                        <td><strong><%= a.nama %></strong></td>
+                                        <td><%= a.nisn || '-' %></td>
+                                        <td><%= a.tahun_lulus || '-' %></td>
+                                        <td><%= a.jurusan || '-' %></td>
+                                        <td><%= a.pekerjaan || '-' %></td>
+                                        <td><%= a.kota || '-' %></td>
+                                        <td>
+                                            <% if (a.status === 'disetujui') { %>
+                                            <span class="badge badge-success">Disetujui</span>
+                                            <% } else if (a.status === 'ditolak') { %>
+                                            <span class="badge badge-danger">Ditolak</span>
+                                            <% } else { %>
+                                            <span class="badge badge-warning">Pending</span>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <a href="/admin/alumni/edit/<%= a.id %>" class="btn btn-sm btn-primary mb-1" title="Edit"><i class="fas fa-edit"></i></a>
+                                            <% if (a.status === 'pending') { %>
+                                            <form action="/admin/alumni/setujui/<%= a.id %>" method="POST" style="display:inline">
+                                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                <button type="submit" class="btn btn-sm btn-success mb-1" title="Setujui"><i class="fas fa-check"></i></button>
+                                            </form>
+                                            <form action="/admin/alumni/tolak/<%= a.id %>" method="POST" style="display:inline">
+                                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                <button type="submit" class="btn btn-sm btn-warning mb-1" title="Tolak"><i class="fas fa-times"></i></button>
+                                            </form>
+                                            <% } %>
+                                            <form action="/admin/alumni/delete/<%= a.id %>" method="POST" style="display:inline" onsubmit="return confirm('Hapus alumni <%= a.nama %>?')">
+                                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                <button type="submit" class="btn btn-sm btn-danger mb-1" title="Hapus"><i class="fas fa-trash"></i></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                    <% } else { %>
+                                    <tr><td colspan="10" class="text-center text-muted py-4">Belum ada data alumni.</td></tr>
+                                    <% } %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <%- include('../partials/footer') %>
+    </div>
+</div>
+
+<!-- Lightbox zoom foto alumni -->
+<div id="alumni-lightbox" onclick="closeAlumniLightbox()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;align-items:center;justify-content:center;flex-direction:column;padding:20px;cursor:zoom-out">
+    <span onclick="closeAlumniLightbox()" style="position:fixed;top:16px;right:20px;color:#fff;font-size:2rem;cursor:pointer;line-height:1;opacity:.8;z-index:10000">&times;</span>
+    <img id="alumni-lightbox-img" src="" alt="" style="max-width:90vw;max-height:75vh;width:360px;border-radius:16px;object-fit:cover;box-shadow:0 8px 48px rgba(0,0,0,.5);cursor:default;border:4px solid #fff" onclick="event.stopPropagation()">
+    <p id="alumni-lightbox-nama" style="color:#fff;font-size:1rem;font-weight:700;margin-top:14px;text-align:center"></p>
+</div>
+
+<script src="/assets/vendor/jquery/jquery.min.js"></script>
+<script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/vendor/jquery-easing/jquery.easing.min.js"></script>
+<script src="/assets/js/sb-admin-2.min.js"></script>
+<script>
+function zoomAlumniFoto(el, nama) {
+    document.getElementById('alumni-lightbox-img').src = el.src;
+    document.getElementById('alumni-lightbox-nama').textContent = nama || el.alt;
+    document.getElementById('alumni-lightbox').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+function closeAlumniLightbox() {
+    document.getElementById('alumni-lightbox').style.display = 'none';
+    document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeAlumniLightbox();
+});
+</script>
+</body>
+</html>

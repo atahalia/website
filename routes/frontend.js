@@ -316,6 +316,9 @@ ${urlEntries.join('\n')}
 router.get('/move', frontendController.moveIndex);
 router.get('/move/peta', frontendController.movePeta);
 router.get('/move/:slug/berita/:id', frontendController.moveBeritaDetail);
+
+// ── SISWA ──────────────────────────────────────────────────────────────────
+router.get('/siswa', frontendController.siswaPage);
 router.get('/move/:slug', frontendController.moveJurusan);
 
 // API: data pelanggan untuk peta (JSON)

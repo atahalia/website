@@ -899,3 +899,66 @@ exports.moveBeritaDetail = async (req, res) => {
     res.status(500).send('Terjadi kesalahan');
   }
 };
+
+// ── HALAMAN SISWA ─────────────────────────────────────────────────────────────
+exports.siswaPage = async (req, res) => {
+  try {
+    const dbSiswa = require('../config/database');
+    const filterKelas   = req.query.kelas   || '';
+    const filterJurusan = req.query.jurusan || '';
+    const filterCari    = req.query.cari    || '';
+
+    let where = "WHERE status = 'Aktif'";
+    const params = [];
+
+    if (filterKelas) {
+      where += ' AND kelas = ?';
+      params.push(filterKelas);
+    }
+    if (filterJurusan) {
+      where += ' AND jurusan = ?';
+      params.push(filterJurusan);
+    }
+    if (filterCari) {
+      where += ' AND (nama LIKE ? OR nis LIKE ?)';
+      params.push(`%${filterCari}%`, `%${filterCari}%`);
+    }
+
+    const [siswa] = await dbSiswa.query(`
+      SELECT nis, nisn, nama, kelas, jurusan, jenis_kelamin, foto, status
+      FROM siswa ${where}
+      ORDER BY
+        CASE
+          WHEN kelas LIKE 'X %'   OR kelas = 'X'   THEN 1
+          WHEN kelas LIKE 'XI %'  OR kelas = 'XI'  THEN 2
+          WHEN kelas LIKE 'XII %' OR kelas = 'XII' THEN 3
+          ELSE 4
+        END,
+        kelas, nama
+    `, params);
+
+    const [kelasList] = await dbSiswa.query(
+      "SELECT DISTINCT kelas FROM siswa WHERE status='Aktif' AND kelas IS NOT NULL ORDER BY CASE WHEN kelas LIKE 'X %' OR kelas='X' THEN 1 WHEN kelas LIKE 'XI %' OR kelas='XI' THEN 2 WHEN kelas LIKE 'XII %' OR kelas='XII' THEN 3 ELSE 4 END, kelas"
+    );
+    const [jurusanList] = await dbSiswa.query(
+      "SELECT DISTINCT jurusan FROM siswa WHERE status='Aktif' AND jurusan IS NOT NULL ORDER BY jurusan"
+    );
+    const [[stats]] = await dbSiswa.query(
+      "SELECT COUNT(*) as total, SUM(jenis_kelamin='L') as laki, SUM(jenis_kelamin='P') as perempuan FROM siswa WHERE status='Aktif'"
+    );
+
+    res.render('frontend/siswa', {
+      title: 'Data Siswa – SMKN 1 Kras',
+      siswa,
+      kelasList: kelasList.map(r => r.kelas),
+      jurusanList: jurusanList.map(r => r.jurusan),
+      filterKelas,
+      filterJurusan,
+      filterCari,
+      stats,
+    });
+  } catch (err) {
+    console.error('siswaPage error:', err);
+    res.status(500).send('Terjadi kesalahan');
+  }
+};

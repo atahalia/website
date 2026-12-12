@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <% seoTitle = 'Data Siswa'; seoDesc = 'Daftar siswa aktif SMK Negeri 1 Kras, Kediri.'; seoUrl = '/siswa'; %>
+  <%- include('partials/_seo') %>
+  <link href="/assets/vendor/bootstrap5/bootstrap.min.css" rel="stylesheet">
+  <link href="/assets/vendor/fontawesome6/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/theme.css">
+  <style>
+    :root {
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --light: #e0f2fe;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--gray-50); }
+
+    /* Hero */
+    .siswa-hero {
+      background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 50%, #0ea5e9 100%);
+      padding: 80px 0 60px;
+      color: #fff;
+      text-align: center;
+    }
+    .siswa-hero h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 10px; }
+    .siswa-hero p  { font-size: 1rem; opacity: .85; max-width: 500px; margin: 0 auto; }
+
+    /* Statistik */
+    .stat-bar {
+      background: #fff;
+      border-bottom: 1px solid var(--gray-200);
+      padding: 20px 0;
+    }
+    .stat-item { text-align: center; }
+    .stat-num  { font-size: 1.8rem; font-weight: 800; color: var(--primary-dark); line-height: 1; }
+    .stat-lbl  { font-size: .78rem; color: #64748b; margin-top: 4px; }
+
+    /* Filter */
+    .filter-bar {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.06);
+      margin-bottom: 28px;
+    }
+    .filter-bar select,
+    .filter-bar input {
+      border-radius: 10px;
+      border: 1px solid var(--gray-200);
+      font-size: .88rem;
+      padding: 8px 14px;
+    }
+    .btn-filter {
+      background: var(--primary-dark);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 20px;
+      font-size: .88rem;
+      font-weight: 600;
+    }
+    .btn-reset {
+      background: var(--gray-100);
+      color: #475569;
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: .88rem;
+    }
+
+    /* Tabel */
+    .siswa-card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.06);
+      overflow: hidden;
+    }
+    .table th {
+      background: #f1f5f9;
+      font-size: .78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: #475569;
+      border-bottom: 2px solid var(--gray-200);
+      padding: 12px 16px;
+    }
+    .table td {
+      font-size: .88rem;
+      color: #334155;
+      padding: 12px 16px;
+      vertical-align: middle;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .table tbody tr:hover { background: #f8fafc; }
+    .badge-kelas {
+      background: var(--light);
+      color: var(--primary-dark);
+      font-size: .72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .badge-jurusan {
+      background: #f0fdf4;
+      color: #15803d;
+      font-size: .7rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .badge-l { background:#eff6ff; color:#1d4ed8; font-size:.7rem; font-weight:700; padding:2px 8px; border-radius:20px; }
+    .badge-p { background:#fdf2f8; color:#9d174d; font-size:.7rem; font-weight:700; padding:2px 8px; border-radius:20px; }
+
+    /* Hasil filter info */
+    .hasil-info { font-size: .85rem; color: #64748b; margin-bottom: 12px; }
+    .hasil-info strong { color: #0369a1; }
+
+    /* Kosong */
+    .empty-state { text-align: center; padding: 60px 20px; color: #94a3b8; }
+    .empty-state i { font-size: 3rem; margin-bottom: 16px; display: block; }
+
+    @media (max-width: 768px) {
+      .siswa-hero h1 { font-size: 1.6rem; }
+      .stat-num { font-size: 1.4rem; }
+      .table th, .table td { padding: 10px 12px; font-size: .82rem; }
+    }
+  </style>
+</head>
+<body>
+  <%- include('partials/_navbar') %>
+
+  <!-- Hero -->
+  <div class="siswa-hero">
+    <div class="container">
+      <div class="section-label justify-content-center mb-3" style="display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.7);font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase">
+        <i class="fas fa-user-graduate"></i> DATA SISWA
+      </div>
+      <h1>Siswa Aktif SMKN 1 Kras</h1>
+      <p>Daftar lengkap siswa aktif SMK Negeri 1 Kras, Kabupaten Kediri, Jawa Timur.</p>
+    </div>
+  </div>
+
+  <!-- Statistik -->
+  <div class="stat-bar">
+    <div class="container">
+      <div class="row justify-content-center g-3">
+        <div class="col-auto">
+          <div class="stat-item">
+            <div class="stat-num"><%= stats.total || 0 %></div>
+            <div class="stat-lbl">Total Siswa Aktif</div>
+          </div>
+        </div>
+        <div class="col-auto px-4" style="border-left:1px solid #e2e8f0;border-right:1px solid #e2e8f0">
+          <div class="stat-item">
+            <div class="stat-num" style="color:#1d4ed8"><%= stats.laki || 0 %></div>
+            <div class="stat-lbl">Laki-laki</div>
+          </div>
+        </div>
+        <div class="col-auto">
+          <div class="stat-item">
+            <div class="stat-num" style="color:#9d174d"><%= stats.perempuan || 0 %></div>
+            <div class="stat-lbl">Perempuan</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Konten -->
+  <div class="container py-5">
+
+    <!-- Filter -->
+    <form method="GET" action="/siswa" class="filter-bar">
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-3">
+          <label class="form-label small fw-bold text-muted mb-1">Kelas</label>
+          <select name="kelas" class="form-select">
+            <option value="">Semua Kelas</option>
+            <% kelasList.forEach(function(k) { %>
+            <option value="<%= k %>" <%= filterKelas === k ? 'selected' : '' %>><%= k %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label small fw-bold text-muted mb-1">Jurusan</label>
+          <select name="jurusan" class="form-select">
+            <option value="">Semua Jurusan</option>
+            <% jurusanList.forEach(function(j) { %>
+            <option value="<%= j %>" <%= filterJurusan === j ? 'selected' : '' %>><%= j %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-12 col-md-3">
+          <label class="form-label small fw-bold text-muted mb-1">Cari Nama / NIS</label>
+          <input type="text" name="cari" class="form-control" placeholder="cth: Budi atau 0085..." value="<%= filterCari %>">
+        </div>
+        <div class="col-12 col-md-2 d-flex gap-2">
+          <button type="submit" class="btn btn-filter flex-fill"><i class="fas fa-search me-1"></i>Cari</button>
+          <% if (filterKelas || filterJurusan || filterCari) { %>
+          <a href="/siswa" class="btn btn-reset"><i class="fas fa-times"></i></a>
+          <% } %>
+        </div>
+      </div>
+    </form>
+
+    <!-- Info hasil -->
+    <div class="hasil-info">
+      Menampilkan <strong><%= siswa.length %></strong> siswa
+      <% if (filterKelas) { %> · Kelas <strong><%= filterKelas %></strong><% } %>
+      <% if (filterJurusan) { %> · Jurusan <strong><%= filterJurusan %></strong><% } %>
+      <% if (filterCari) { %> · Kata kunci "<strong><%= filterCari %></strong>"<% } %>
+    </div>
+
+    <!-- Tabel -->
+    <div class="siswa-card">
+      <% if (siswa.length > 0) { %>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>NIS</th>
+              <th>Nama Siswa</th>
+              <th>Kelas</th>
+              <th>Jurusan</th>
+              <th>JK</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% siswa.forEach(function(s, i) { %>
+            <tr>
+              <td class="text-muted"><%= i + 1 %></td>
+              <td style="font-family:monospace;font-size:.82rem"><%= s.nis || '-' %></td>
+              <td><strong><%= s.nama %></strong></td>
+              <td><span class="badge-kelas"><%= s.kelas || '-' %></span></td>
+              <td><span class="badge-jurusan"><%= s.jurusan || '-' %></span></td>
+              <td>
+                <% if (s.jenis_kelamin === 'L') { %>
+                <span class="badge-l">L</span>
+                <% } else if (s.jenis_kelamin === 'P') { %>
+                <span class="badge-p">P</span>
+                <% } else { %>
+                <span class="text-muted">-</span>
+                <% } %>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% } else { %>
+      <div class="empty-state">
+        <i class="fas fa-user-graduate"></i>
+        <p>Tidak ada siswa yang sesuai filter.</p>
+        <a href="/siswa" class="btn btn-filter mt-2">Lihat Semua</a>
+      </div>
+      <% } %>
+    </div>
+
+  </div>
+
+  <%- include('partials/_footer') %>
+  <script src="/assets/vendor/bootstrap5/bootstrap.bundle.min.js"></script>
+</body>
+</html>

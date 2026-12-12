@@ -248,6 +248,10 @@
                                 <a href="/admin/siswa/export" class="btn btn-warning btn-sm mr-1">
                                     <i class="fas fa-file-export"></i> Export Excel
                                 </a>
+                                <!-- Sync SDMS -->
+                                <button class="btn btn-info btn-sm mr-1" id="btnSyncSDMS" onclick="syncDariSDMS()">
+                                    <i class="fas fa-sync"></i> Sync SDMS
+                                </button>
                                 <!-- Tambah manual -->
                                 <a href="/admin/siswa/create" class="btn btn-primary btn-sm">
                                     <i class="fas fa-plus"></i> Tambah Siswa
@@ -546,6 +550,37 @@ function toggleImportSiswa() {
         });
     }
 })();
+</script>
+
+<script>
+function syncDariSDMS() {
+  var btn = document.getElementById('btnSyncSDMS');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyinkronkan...';
+  fetch('/admin/siswa/api/sync-from-sdms', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name=csrf-token]')?.content || '' }
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    if (data.success) {
+      alert('✅ Sync SDMS selesai!\n' +
+        'Baru: ' + (data.stats.inserted||0) + ' siswa\n' +
+        'Update: ' + (data.stats.updated||0) + ' siswa\n' +
+        'Error: ' + (data.stats.errors||0));
+      location.reload();
+    } else {
+      alert('❌ Gagal sync: ' + (data.message || 'Unknown error'));
+    }
+  })
+  .catch(function(e) {
+    alert('❌ Gagal koneksi: ' + e.message);
+  })
+  .finally(function() {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-sync"></i> Sync SDMS';
+  });
+}
 </script>
 
 <!-- Lightbox zoom foto guru admin -->

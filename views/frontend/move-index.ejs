@@ -771,6 +771,29 @@
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 20px; width: 100%;
 }
+@media (max-width: 576px) {
+  .pb-akronim-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .pb-akronim-card {
+    padding: 10px 12px !important;
+  }
+  .pb-ac-desc {
+    display: none;
+  }
+  .pb-center-ring {
+    width: 140px !important;
+    height: 140px !important;
+  }
+  .pb-center-logo {
+    width: 112px !important;
+    height: 112px !important;
+  }
+  .pb-center-text {
+    font-size: 1.6rem !important;
+  }
+}
 .pb-akronim-card {
   display: flex; gap: 16px; align-items: flex-start;
   background: #fff; border-radius: 18px;

@@ -2060,9 +2060,9 @@ if(document.getElementById('moveIndexMap')){
     }).catch(function(){});
 }
 </script>
-<!-- Lightbox zoom gambar -->
-<div id="pb-lightbox" onclick="closeLightbox()">
-  <span id="pb-lightbox-close" onclick="closeLightbox()">&times;</span>
+<!-- Lightbox zoom gambar pembahasan -->
+<div id="pb-lightbox" onclick="closePbLightbox()">
+  <span id="pb-lightbox-close" onclick="closePbLightbox()">&times;</span>
   <img id="pb-lightbox-img" src="" alt="" onclick="event.stopPropagation()">
 </div>
 <script>
@@ -2074,12 +2074,15 @@ function zoomImg(el) {
   lb.classList.add('active');
   document.body.style.overflow = 'hidden';
 }
-function closeLightbox() {
+function closePbLightbox() {
   document.getElementById('pb-lightbox').classList.remove('active');
   document.body.style.overflow = '';
 }
 document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'Escape') {
+    closePbLightbox();
+    closeLightbox();
+  }
 });
 </script>
 </body>

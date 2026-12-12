@@ -481,7 +481,7 @@
       <!-- Gambar pembahasan tab Makna MOVE -->
       <% if (tentang.pb_imgs && tentang.pb_imgs.akronim) { %>
         <div class="pb-img-block">
-          <img src="/uploads/<%= tentang.pb_imgs.akronim %>" alt="Diagram Makna MOVE" class="pb-img">
+          <img src="/uploads/<%= tentang.pb_imgs.akronim %>" alt="Diagram Makna MOVE" class="pb-img pb-img-zoomable" onclick="zoomImg(this)" title="Klik untuk perbesar">
         </div>
       <% } %>
     </div>
@@ -555,7 +555,7 @@
       <!-- Gambar pembahasan tab 4 Fase -->
       <% if (tentang.pb_imgs && tentang.pb_imgs.fase) { %>
         <div class="pb-img-block">
-          <img src="/uploads/<%= tentang.pb_imgs.fase %>" alt="Diagram 4 Fase Kegiatan MOVE" class="pb-img">
+          <img src="/uploads/<%= tentang.pb_imgs.fase %>" alt="Diagram 4 Fase Kegiatan MOVE" class="pb-img pb-img-zoomable" onclick="zoomImg(this)" title="Klik untuk perbesar">
         </div>
       <% } %>
     </div>
@@ -568,7 +568,7 @@
       <!-- Gambar pembahasan tab Model Kepemimpinan -->
       <% if (tentang.pb_imgs && tentang.pb_imgs.leadership) { %>
         <div class="pb-img-block">
-          <img src="/uploads/<%= tentang.pb_imgs.leadership %>" alt="MOVE Leadership & Network Model" class="pb-img">
+          <img src="/uploads/<%= tentang.pb_imgs.leadership %>" alt="MOVE Leadership & Network Model" class="pb-img pb-img-zoomable" onclick="zoomImg(this)" title="Klik untuk perbesar">
         </div>
       <% } %>
     </div>
@@ -648,7 +648,7 @@
       <!-- Gambar pembahasan tab MOVE Models -->
       <% if (tentang.pb_imgs && tentang.pb_imgs.model) { %>
         <div class="pb-img-block">
-          <img src="/uploads/<%= tentang.pb_imgs.model %>" alt="MOVE Models - Community Service Based Vocational Education" class="pb-img">
+          <img src="/uploads/<%= tentang.pb_imgs.model %>" alt="MOVE Models - Community Service Based Vocational Education" class="pb-img pb-img-zoomable" onclick="zoomImg(this)" title="Klik untuk perbesar">
         </div>
       <% } %>
 
@@ -676,6 +676,46 @@
   border: 1px solid #e8edf4;
   box-shadow: 0 4px 24px rgba(0,0,0,.07);
 }
+.pb-img-zoomable {
+  cursor: zoom-in;
+  transition: transform .2s, box-shadow .2s;
+}
+.pb-img-zoomable:hover {
+  transform: scale(1.02);
+  box-shadow: 0 8px 32px rgba(0,0,0,.15);
+}
+/* Modal lightbox */
+#pb-lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.85);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  cursor: zoom-out;
+}
+#pb-lightbox.active { display: flex; }
+#pb-lightbox img {
+  max-width: 95vw;
+  max-height: 90vh;
+  border-radius: 8px;
+  box-shadow: 0 8px 48px rgba(0,0,0,.5);
+  cursor: default;
+}
+#pb-lightbox-close {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  color: #fff;
+  font-size: 2rem;
+  cursor: pointer;
+  line-height: 1;
+  opacity: .8;
+  z-index: 10000;
+}
+#pb-lightbox-close:hover { opacity: 1; }
 
 /* ── Tabs ── */
 .pb-tabs {
@@ -2019,6 +2059,28 @@ if(document.getElementById('moveIndexMap')){
       if(bounds.length) idxMap.fitBounds(bounds,{padding:[40,40],maxZoom:14});
     }).catch(function(){});
 }
+</script>
+<!-- Lightbox zoom gambar -->
+<div id="pb-lightbox" onclick="closeLightbox()">
+  <span id="pb-lightbox-close" onclick="closeLightbox()">&times;</span>
+  <img id="pb-lightbox-img" src="" alt="" onclick="event.stopPropagation()">
+</div>
+<script>
+function zoomImg(el) {
+  var lb = document.getElementById('pb-lightbox');
+  var img = document.getElementById('pb-lightbox-img');
+  img.src = el.src;
+  img.alt = el.alt;
+  lb.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  document.getElementById('pb-lightbox').classList.remove('active');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeLightbox();
+});
 </script>
 </body>
 </html>

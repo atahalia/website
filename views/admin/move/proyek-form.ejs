@@ -262,10 +262,9 @@
                               data-nama="<%= encodeURIComponent(a.nama) %>"
                               data-link="<%= encodeURIComponent(a.link_publikasi||'') %>"
                               style="font-size:.72rem;padding:3px 8px"><i class="fas fa-edit"></i></button>
-                            <form action="/admin/move/<%= program.id %>/proyek/<%= proyek.id %>/anggota/<%= a.id %>/delete" method="POST" onsubmit="return confirm('Hapus anggota ini?')" style="margin:0">
-                              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                              <button class="btn btn-xs btn-outline-danger" style="font-size:.72rem;padding:3px 8px"><i class="fas fa-trash"></i></button>
-                            </form>
+                            <button type="button" class="btn btn-xs btn-outline-danger btn-hapus-anggota"
+                              data-id="<%= a.id %>"
+                              style="font-size:.72rem;padding:3px 8px"><i class="fas fa-trash"></i></button>
                           </div>
                         </div>
                       <% }) %>
@@ -535,6 +534,24 @@ function editAnggota(id, nama, link) {
   var icon = document.getElementById('btnAnggotaIcon');
   if (icon) icon.className = 'fas fa-save';
 }
+// Hapus anggota via fetch (menggantikan nested form)
+document.addEventListener('click', function(e) {
+  var btn = e.target.closest('.btn-hapus-anggota');
+  if (!btn) return;
+  if (!confirm('Hapus anggota ini?')) return;
+  var id     = btn.dataset.id;
+  var progId = '<%= program.id %>';
+  var pid    = '<%= proyek ? proyek.id : 0 %>';
+  var csrf   = '<%= csrfToken %>';
+  fetch('/admin/move/' + progId + '/proyek/' + pid + '/anggota/' + id + '/delete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: '_csrf=' + encodeURIComponent(csrf)
+  }).then(function() {
+    window.location.reload();
+  }).catch(function() { alert('Gagal menghapus. Coba lagi.'); });
+});
+
 function hapusFoto(id, btn) {
   if (!confirm('Hapus foto ini?')) return;
   var progId = '<%= program.id %>';

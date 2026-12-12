@@ -1,114 +1,77 @@
-const db = require('../config/database');
-const cbtDb = require('../config/database-cbt');
+const db   = require('../config/database');
+const sdms = require('../config/database-sdms');
 const XLSX = require('xlsx');
 const multer = require('multer');
 
 // Multer memory storage untuk import Excel
 const multerExcel = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } }).single('file');
 
-// Ambil data siswa dari database CBT
-exports.getSiswaFromCBT = async (req, res) => {
+// ─── Sinkronisasi data siswa dari SDMS ───────────────────────────────────────
+exports.syncSiswaFromSDMS = async (req, res) => {
   try {
-    // Query untuk mengambil data siswa dari database CBT
-    // Menggunakan tabel users dengan role STUDENT dan join dengan classes
-    const [siswa] = await cbtDb.query(`
-      SELECT 
-        u.id as user_id,
-        u.username as nis,
-        u.full_name as nama,
-        c.name as kelas,
-        'Unknown' as jurusan,
-        u.profile_photo as foto
-      FROM users u
-      LEFT JOIN classes c ON u.class_id = c.id
-      WHERE u.role = 'STUDENT' AND u.is_active = 1
-      ORDER BY c.name, u.full_name
-    `);
-    
-    res.json({
-      success: true,
-      data: siswa,
-      total: siswa.length
-    });
-  } catch (error) {
-    console.error('Error fetching siswa from CBT:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Gagal mengambil data siswa dari database CBT',
-      error: error.message
-    });
-  }
-};
+    let page = 1, hasMore = true;
+    let inserted = 0, updated = 0, errors = 0;
+    const allNisList = [];
 
-// Sinkronisasi data siswa dari CBT ke database lokal
-exports.syncSiswaFromCBT = async (req, res) => {
-  try {
-    // Ambil data siswa dari database CBT
-    const [siswaCBT] = await cbtDb.query(`
-      SELECT 
-        u.id as user_id,
-        u.username as nis,
-        u.full_name as nama,
-        c.name as kelas,
-        'Unknown' as jurusan,
-        u.profile_photo as foto
-      FROM users u
-      LEFT JOIN classes c ON u.class_id = c.id
-      WHERE u.role = 'STUDENT' AND u.is_active = 1
-      ORDER BY c.name, u.full_name
-    `);
-    
-    let inserted = 0;
-    let updated = 0;
-    let errors = 0;
-    
-    // Loop setiap siswa dan insert/update ke database lokal
-    for (const siswa of siswaCBT) {
-      try {
-        // Cek apakah siswa sudah ada di database lokal
-        const [existing] = await db.query(
-          'SELECT id FROM siswa WHERE nis = ?',
-          [siswa.nis]
-        );
-        
-        if (existing.length > 0) {
-          // Update data siswa yang sudah ada
-          await db.query(
-            'UPDATE siswa SET nama = ?, kelas = ?, jurusan = ?, foto = ?, updated_at = NOW() WHERE nis = ?',
-            [siswa.nama, siswa.kelas || 'Unknown', siswa.jurusan, siswa.foto, siswa.nis]
-          );
-          updated++;
-        } else {
-          // Insert siswa baru
-          await db.query(
-            'INSERT INTO siswa (nis, nama, kelas, jurusan, foto, status) VALUES (?, ?, ?, ?, ?, ?)',
-            [siswa.nis, siswa.nama, siswa.kelas || 'Unknown', siswa.jurusan, siswa.foto, 'aktif']
-          );
-          inserted++;
+    while (hasMore) {
+      const json = await sdms.sdmsGet('/siswa', { limit: 500, page });
+      const data = json?.data || [];
+      const totalPages = json?.meta?.totalPages || json?.meta?.last_page || 1;
+
+      for (const s of data) {
+        try {
+          const nis      = s.nis   || s.nisn || null;
+          const nisn     = s.nisn  || null;
+          const nama     = s.nama  || null;
+          const kelas    = s.kelas?.nama || s.kelas_nama || s.kelas || null;
+          const jurusan  = s.jurusan?.nama || s.jurusan_nama || s.jurusan || null;
+          const jk       = s.jenis_kelamin || s.jenisKelamin || null;
+          const tgl      = s.tanggal_lahir || null;
+          const tahun    = s.tahun_masuk   || null;
+          const status   = s.status        || 'Aktif';
+          const noHp     = s.no_hp         || null;
+          const alamat   = s.alamat        || null;
+          const sdmsId   = s.id            || null;
+
+          if (!nis) { errors++; continue; }
+          allNisList.push(nis);
+
+          const [ex] = await db.query('SELECT id FROM siswa WHERE nis=?', [nis]);
+          if (ex.length > 0) {
+            await db.query(
+              `UPDATE siswa SET nama=?,kelas=?,jurusan=?,jenis_kelamin=?,
+               tanggal_lahir=?,tahun_masuk=?,status=?,no_hp=?,alamat=?,
+               nisn=?,sdms_id=?,sdms_synced_at=NOW() WHERE nis=?`,
+              [nama,kelas,jurusan,jk,tgl,tahun,status,noHp,alamat,nisn,sdmsId,nis]
+            );
+            updated++;
+          } else {
+            await db.query(
+              `INSERT INTO siswa (nis,nisn,nama,kelas,jurusan,jenis_kelamin,
+               tanggal_lahir,tahun_masuk,status,no_hp,alamat,sdms_id,sdms_synced_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,NOW())`,
+              [nis,nisn,nama,kelas,jurusan,jk,tgl,tahun,status,noHp,alamat,sdmsId]
+            );
+            inserted++;
+          }
+        } catch (err) {
+          console.error('Sync siswa error:', err.message);
+          errors++;
         }
-      } catch (err) {
-        console.error(`Error syncing siswa ${siswa.nis}:`, err);
-        errors++;
       }
+
+      hasMore = page < totalPages;
+      page++;
     }
-    
+
     res.json({
       success: true,
-      message: 'Sinkronisasi data siswa berhasil',
-      stats: {
-        total: siswaCBT.length,
-        inserted,
-        updated,
-        errors
-      }
+      message: `Sinkronisasi SDMS selesai`,
+      stats: { inserted, updated, errors, total: inserted + updated }
     });
   } catch (error) {
-    console.error('Error syncing siswa from CBT:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Gagal sinkronisasi data siswa',
-      error: error.message
-    });
+    console.error('syncSiswaFromSDMS error:', error);
+    res.status(500).json({ success: false, message: 'Gagal sinkronisasi dari SDMS: ' + error.message });
   }
 };
 

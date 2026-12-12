@@ -3,6 +3,7 @@ const router = express.Router();
 const { isAuthenticated } = require('../middleware/auth');
 const siswaController = require('../controllers/siswaController');
 const { csrfProtect } = require('../middleware/csrf');
+const { verifySDMS, handleWebhook } = require('../middleware/sdmsWebhook');
 const multer = require('multer');
 const path = require('path');
 
@@ -13,7 +14,6 @@ const storage = multer.diskStorage({
     cb(null, 'siswa-' + Date.now() + path.extname(file.originalname));
   }
 });
-
 const upload = multer({ storage }).single('foto');
 
 // Halaman daftar siswa
@@ -30,11 +30,11 @@ router.post('/edit/:id', isAuthenticated, upload, siswaController.update);
 // Hapus siswa
 router.post('/delete/:id', isAuthenticated, siswaController.destroy);
 
-// API: Ambil data siswa dari CBT
-router.get('/api/cbt-siswa', isAuthenticated, siswaController.getSiswaFromCBT);
+// API: Sinkronisasi manual dari SDMS
+router.post('/api/sync-from-sdms', isAuthenticated, siswaController.syncSiswaFromSDMS);
 
-// API: Sinkronisasi data siswa dari CBT
-router.post('/api/sync-from-cbt', isAuthenticated, siswaController.syncSiswaFromCBT);
+// API: Webhook dari SDMS (auto-sync real-time)
+router.post('/api/webhook/sdms', verifySDMS, handleWebhook);
 
 // API: Get siswa by kelas
 router.get('/api/by-kelas/:kelas', isAuthenticated, siswaController.getSiswaByKelas);

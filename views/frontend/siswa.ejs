@@ -33,7 +33,7 @@
     .stat-bar {
       background: #fff;
       border-bottom: 1px solid var(--gray-200);
-      padding: 20px 0;
+      padding: 28px 0;
     }
     .stat-item { text-align: center; }
     .stat-num  { font-size: 1.8rem; font-weight: 800; color: var(--primary-dark); line-height: 1; }
@@ -148,7 +148,8 @@
   <!-- Statistik -->
   <div class="stat-bar">
     <div class="container">
-      <div class="row justify-content-center g-3">
+      <!-- Baris 1: Total, L, P -->
+      <div class="row justify-content-center g-3 mb-4">
         <div class="col-auto">
           <div class="stat-item">
             <div class="stat-num"><%= stats.total || 0 %></div>
@@ -167,6 +168,46 @@
             <div class="stat-lbl">Perempuan</div>
           </div>
         </div>
+      </div>
+
+      <!-- Baris 2: Per Tingkat -->
+      <div class="row justify-content-center g-2 mb-3">
+        <div class="col-12 text-center mb-1">
+          <span style="font-size:.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#94a3b8">Per Tingkat</span>
+        </div>
+        <% statsTingkat.forEach(function(t) { %>
+        <div class="col-auto">
+          <div style="background:#f1f5f9;border-radius:12px;padding:12px 20px;text-align:center;min-width:110px">
+            <div style="font-size:1.1rem;font-weight:800;color:#0369a1">Kelas <%= t.tingkat %></div>
+            <div style="font-size:1.4rem;font-weight:800;color:#0f172a;line-height:1.1"><%= t.total %></div>
+            <div style="font-size:.72rem;color:#64748b;margin-top:3px">
+              <span style="color:#1d4ed8">L: <%= t.laki||0 %></span>
+              &nbsp;|&nbsp;
+              <span style="color:#9d174d">P: <%= t.perempuan||0 %></span>
+            </div>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+
+      <!-- Baris 3: Per Jurusan -->
+      <div class="row justify-content-center g-2">
+        <div class="col-12 text-center mb-1">
+          <span style="font-size:.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#94a3b8">Per Jurusan</span>
+        </div>
+        <% statsJurusan.forEach(function(j) { %>
+        <div class="col-auto">
+          <div style="background:#f0fdf4;border-radius:12px;padding:12px 18px;text-align:center;min-width:120px">
+            <div style="font-size:.72rem;font-weight:700;color:#15803d;text-transform:uppercase;letter-spacing:.5px"><%= j.jurusan %></div>
+            <div style="font-size:1.4rem;font-weight:800;color:#0f172a;line-height:1.2"><%= j.total %></div>
+            <div style="font-size:.72rem;color:#64748b;margin-top:3px">
+              <span style="color:#1d4ed8">L: <%= j.laki||0 %></span>
+              &nbsp;|&nbsp;
+              <span style="color:#9d174d">P: <%= j.perempuan||0 %></span>
+            </div>
+          </div>
+        </div>
+        <% }) %>
       </div>
     </div>
   </div>

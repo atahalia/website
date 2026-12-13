@@ -947,6 +947,32 @@ exports.siswaPage = async (req, res) => {
       "SELECT COUNT(*) as total, SUM(jenis_kelamin='L') as laki, SUM(jenis_kelamin='P') as perempuan FROM siswa WHERE status='Aktif'"
     );
 
+    // Statistik per tingkat
+    const [statsTingkat] = await dbSiswa.query(`
+      SELECT
+        CASE
+          WHEN kelas LIKE 'X %' OR kelas='X' THEN 'X'
+          WHEN kelas LIKE 'XI %' OR kelas='XI' THEN 'XI'
+          WHEN kelas LIKE 'XII %' OR kelas='XII' THEN 'XII'
+          ELSE 'Lainnya'
+        END as tingkat,
+        COUNT(*) as total,
+        SUM(jenis_kelamin='L') as laki,
+        SUM(jenis_kelamin='P') as perempuan
+      FROM siswa WHERE status='Aktif'
+      GROUP BY tingkat
+      ORDER BY FIELD(tingkat,'X','XI','XII','Lainnya')
+    `);
+
+    // Statistik per jurusan
+    const [statsJurusan] = await dbSiswa.query(`
+      SELECT jurusan, COUNT(*) as total,
+        SUM(jenis_kelamin='L') as laki,
+        SUM(jenis_kelamin='P') as perempuan
+      FROM siswa WHERE status='Aktif' AND jurusan IS NOT NULL
+      GROUP BY jurusan ORDER BY jurusan
+    `);
+
     res.render('frontend/siswa', {
       title: 'Data Siswa – SMKN 1 Kras',
       siswa,
@@ -956,6 +982,8 @@ exports.siswaPage = async (req, res) => {
       filterJurusan,
       filterCari,
       stats,
+      statsTingkat,
+      statsJurusan,
     });
   } catch (err) {
     console.error('siswaPage error:', err);

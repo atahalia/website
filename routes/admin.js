@@ -542,4 +542,13 @@ router.post('/adiwiyata/video/add',                   isAuthenticated, csrfProte
 router.post('/adiwiyata/video/:id/edit',              isAuthenticated, csrfProtect, validateIdParam, adiwiyataController.videoEdit);
 router.post('/adiwiyata/video/:id/delete',            isAuthenticated, csrfProtect, validateIdParam, adiwiyataController.videoDelete);
 
+// ── JADWAL KBM ────────────────────────────────────────────────────────────────
+const jadwalController = require('../controllers/jadwalController');
+router.get('/jadwal',              isAuthenticated, jadwalController.index);
+router.post('/jadwal/add',         isAuthenticated, csrfProtect, jadwalController.add);
+router.post('/jadwal/:id/edit',    isAuthenticated, csrfProtect, validateIdParam, jadwalController.edit);
+router.post('/jadwal/:id/delete',  isAuthenticated, csrfProtect, validateIdParam, jadwalController.delete);
+// API publik jadwal untuk home.ejs
+router.get('/api/jadwal-kbm', jadwalController.apiJadwal);
+
 module.exports = router;

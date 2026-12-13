@@ -271,7 +271,7 @@
                 <div class="col-lg-8">
                     <div class="profile-card">
                         <% if (profil.logo) { %>
-                            <div class="logo-container">
+                            <div class="logo-container" onclick="zoomLogo(this)" style="cursor:zoom-in" title="Klik untuk perbesar">
                                 <img src="/uploads/<%= profil.logo %>" alt="Logo Sekolah" class="school-logo">
                             </div>
                         <% } %>
@@ -445,6 +445,25 @@
             }
         });
     </script>
+
+<!-- Lightbox zoom logo -->
+<div id="logo-lightbox" onclick="closeLogoLightbox()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;align-items:center;justify-content:center;padding:20px;cursor:zoom-out">
+  <span onclick="closeLogoLightbox()" style="position:fixed;top:16px;right:20px;color:#fff;font-size:2.5rem;cursor:pointer;z-index:10000">&times;</span>
+  <img id="logo-lightbox-img" src="" alt="Logo Sekolah" style="max-width:90vw;max-height:85vh;object-fit:contain;border-radius:12px;cursor:default;background:#fff;padding:20px;box-shadow:0 8px 48px rgba(0,0,0,.5)" onclick="event.stopPropagation()">
+</div>
+<script>
+function zoomLogo(el) {
+  var img = el.querySelector('img');
+  document.getElementById('logo-lightbox-img').src = img.src;
+  document.getElementById('logo-lightbox').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+function closeLogoLightbox() {
+  document.getElementById('logo-lightbox').style.display = 'none';
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function(e) { if(e.key==='Escape') closeLogoLightbox(); });
+</script>
 </body>
 </html>
 

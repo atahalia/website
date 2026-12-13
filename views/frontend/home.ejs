@@ -257,10 +257,14 @@ const s4Label  = (typeof siteSettings!=='undefined' && siteSettings.stat4_label)
     </div>
     <script>
     (function() {
-      // ===== DATA JADWAL =====
+      // ===== DATA JADWAL (dari database via API) =====
       function t(h, m) { return h * 60 + m; }
 
-      var JADWAL = {
+      var JADWAL = <%- JSON.stringify(jadwalKBM || {}) %>;
+
+      // Fallback jika DB kosong — gunakan data default
+      if (!JADWAL || Object.keys(JADWAL).length === 0) {
+        JADWAL = {
         // SENIN - ADA UPACARA
         '1_upacara': [
           { label: 'Upacara',                      mulai: t(7,0),  akhir: t(7,50), istirahat: true },
@@ -354,7 +358,8 @@ const s4Label  = (typeof siteSettings!=='undefined' && siteSettings.stat4_label)
           { label: 'Jam ke-9',                    mulai: t(13,30),akhir: t(14,5) },
           { label: 'Jam ke-10',                   mulai: t(14,5), akhir: t(14,40) }
         ]
-      };
+      }; // end fallback
+      } // end if JADWAL empty
 
       var NAMA_HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 

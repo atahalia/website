@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title><%= title %> - Admin Panel</title>
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png?v=4">
+  <link href="/assets/vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+  <link href="/assets/css/sb-admin-2.min.css" rel="stylesheet">
+  <style>
+    .hari-tab { cursor:pointer; padding:8px 16px; border:none; background:transparent; border-bottom:3px solid transparent; font-weight:600; color:#6c757d; white-space:nowrap; }
+    .hari-tab.active { border-bottom-color:#1a56db; color:#1a56db; }
+    .hari-pane { display:none; } .hari-pane.active { display:block; }
+    .badge-istirahat { background:#fff3cd; color:#856404; }
+    .badge-pelajaran { background:#d1ecf1; color:#0c5460; }
+  </style>
+</head>
+<body id="page-top">
+<div id="wrapper">
+  <%- include('../partials/sidebar') %>
+  <div id="content-wrapper" class="d-flex flex-column">
+    <div id="content">
+      <%- include('../partials/topbar', { user }) %>
+      <div class="container-fluid">
+
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-clock text-primary mr-2"></i>Kelola Jadwal KBM</h1>
+          <small class="text-muted">Jadwal ini ditampilkan otomatis di halaman beranda website</small>
+        </div>
+
+        <% if (success == 1) { %><div class="alert alert-success alert-dismissible fade show">Berhasil disimpan.<button type="button" class="close" data-dismiss="alert">&times;</button></div><% } %>
+        <% if (error) { %><div class="alert alert-danger alert-dismissible fade show"><%= error %><button type="button" class="close" data-dismiss="alert">&times;</button></div><% } %>
+
+        <!-- Tab per hari -->
+        <div class="card shadow mb-0">
+          <div class="card-header p-0 border-bottom overflow-auto">
+            <div class="d-flex">
+              <% var hariTabs = [{key:'1_biasa',label:'Senin (Biasa)'},{key:'1_upacara',label:'Senin (Upacara)'},{key:'2',label:'Selasa'},{key:'3',label:'Rabu'},{key:'4',label:'Kamis'},{key:'5',label:'Jumat'}]; %>
+              <% hariTabs.forEach(function(h) { %>
+              <button class="hari-tab <%= tab===h.key?'active':'' %>" onclick="switchHari('<%= h.key %>')"><%= h.label %></button>
+              <% }) %>
+            </div>
+          </div>
+        </div>
+
+        <% hariTabs.forEach(function(h) { %>
+        <% var hariNum = parseInt(h.key); var tipeStr = h.key.includes('_') ? h.key.split('_')[1] : 'biasa'; %>
+        <% var group = grouped.find(function(g){ return g.hari == hariNum && g.tipe === tipeStr; }); %>
+        <div id="pane-<%= h.key %>" class="hari-pane <%= tab===h.key?'active':'' %>">
+          <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+              <h6 class="m-0 font-weight-bold text-primary">Jadwal <%= h.label %></h6>
+              <button class="btn btn-sm btn-primary" onclick="$('#formAdd-<%= h.key %>').toggle()"><i class="fas fa-plus mr-1"></i>Tambah Jam</button>
+            </div>
+            <div class="card-body">
+              <!-- Form tambah -->
+              <div id="formAdd-<%= h.key %>" style="display:none" class="border rounded p-3 mb-3 bg-light">
+                <form method="POST" action="/admin/jadwal/add">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="hari" value="<%= hariNum %>">
+                  <input type="hidden" name="tipe" value="<%= tipeStr %>">
+                  <div class="row">
+                    <div class="col-md-4"><div class="form-group"><label>Label / Nama Jam</label><input type="text" name="label" class="form-control" placeholder="cth: Jam ke-1" required></div></div>
+                    <div class="col-md-2"><div class="form-group"><label>Mulai</label>
+                      <div class="input-group">
+                        <input type="number" name="mulai_jam" class="form-control" min="0" max="23" placeholder="Jam" required>
+                        <div class="input-group-append input-group-prepend"><span class="input-group-text">:</span></div>
+                        <input type="number" name="mulai_menit" class="form-control" min="0" max="59" placeholder="Menit" required>
+                      </div>
+                    </div></div>
+                    <div class="col-md-2"><div class="form-group"><label>Selesai</label>
+                      <div class="input-group">
+                        <input type="number" name="akhir_jam" class="form-control" min="0" max="23" placeholder="Jam" required>
+                        <div class="input-group-append input-group-prepend"><span class="input-group-text">:</span></div>
+                        <input type="number" name="akhir_menit" class="form-control" min="0" max="59" placeholder="Menit" required>
+                      </div>
+                    </div></div>
+                    <div class="col-md-2"><div class="form-group"><label>Tipe</label>
+                      <select name="istirahat" class="form-control">
+                        <option value="0">Jam Pelajaran</option>
+                        <option value="1">Istirahat/Non-KBM</option>
+                      </select>
+                    </div></div>
+                    <div class="col-md-2"><div class="form-group"><label>Urutan</label><input type="number" name="urutan" class="form-control" value="0"></div></div>
+                  </div>
+                  <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-save mr-1"></i>Simpan</button>
+                </form>
+              </div>
+
+              <!-- Tabel jam -->
+              <div class="table-responsive">
+                <table class="table table-bordered table-hover table-sm">
+                  <thead class="thead-light">
+                    <tr><th>#</th><th>Label</th><th>Mulai</th><th>Selesai</th><th>Durasi</th><th>Tipe</th><th>Aksi</th></tr>
+                  </thead>
+                  <tbody>
+                    <% if (group && group.items.length > 0) { %>
+                    <% group.items.forEach(function(j, idx) { %>
+                    <% var dur = (j.akhir_jam*60+j.akhir_menit)-(j.mulai_jam*60+j.mulai_menit); %>
+                    <tr>
+                      <td><%= idx+1 %></td>
+                      <td><strong><%= j.label %></strong></td>
+                      <td><%= String(j.mulai_jam).padStart(2,'0') %>:<%= String(j.mulai_menit).padStart(2,'0') %></td>
+                      <td><%= String(j.akhir_jam).padStart(2,'0') %>:<%= String(j.akhir_menit).padStart(2,'0') %></td>
+                      <td><%= dur %> mnt</td>
+                      <td><span class="badge <%= j.istirahat?'badge-istirahat':'badge-pelajaran' %>"><%= j.istirahat?'Istirahat':'Pelajaran' %></span></td>
+                      <td>
+                        <button class="btn btn-xs btn-primary mr-1" onclick="editJam(<%= j.id %>,'<%= j.label %>',<%= j.mulai_jam %>,<%= j.mulai_menit %>,<%= j.akhir_jam %>,<%= j.akhir_menit %>,<%= j.istirahat %>,<%= j.urutan %>)" style="font-size:.75rem;padding:2px 8px"><i class="fas fa-edit"></i></button>
+                        <form method="POST" action="/admin/jadwal/<%= j.id %>/delete" style="display:inline" onsubmit="return confirm('Hapus jam ini?')">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                          <button class="btn btn-xs btn-danger" style="font-size:.75rem;padding:2px 8px"><i class="fas fa-trash"></i></button>
+                        </form>
+                      </td>
+                    </tr>
+                    <% }) %>
+                    <% } else { %>
+                    <tr><td colspan="7" class="text-center text-muted py-3">Belum ada jam pelajaran. Klik Tambah Jam untuk menambahkan.</td></tr>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <% }) %>
+
+      </div>
+    </div>
+    <%- include('../partials/footer') %>
+  </div>
+</div>
+
+<!-- Modal Edit Jam -->
+<div class="modal fade" id="modalEditJam" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Edit Jam</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+      <div class="modal-body">
+        <form id="editJamForm" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="form-group"><label>Label</label><input type="text" id="ej_label" name="label" class="form-control" required></div>
+          <div class="row">
+            <div class="col-md-6"><div class="form-group"><label>Mulai (Jam : Menit)</label>
+              <div class="input-group">
+                <input type="number" id="ej_mulai_jam" name="mulai_jam" class="form-control" min="0" max="23">
+                <div class="input-group-append input-group-prepend"><span class="input-group-text">:</span></div>
+                <input type="number" id="ej_mulai_menit" name="mulai_menit" class="form-control" min="0" max="59">
+              </div>
+            </div></div>
+            <div class="col-md-6"><div class="form-group"><label>Selesai (Jam : Menit)</label>
+              <div class="input-group">
+                <input type="number" id="ej_akhir_jam" name="akhir_jam" class="form-control" min="0" max="23">
+                <div class="input-group-append input-group-prepend"><span class="input-group-text">:</span></div>
+                <input type="number" id="ej_akhir_menit" name="akhir_menit" class="form-control" min="0" max="59">
+              </div>
+            </div></div>
+          </div>
+          <div class="row">
+            <div class="col-md-6"><div class="form-group"><label>Tipe</label>
+              <select id="ej_istirahat" name="istirahat" class="form-control">
+                <option value="0">Jam Pelajaran</option>
+                <option value="1">Istirahat/Non-KBM</option>
+              </select>
+            </div></div>
+            <div class="col-md-6"><div class="form-group"><label>Urutan</label><input type="number" id="ej_urutan" name="urutan" class="form-control"></div></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-save mr-1"></i>Simpan</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/vendor/jquery/jquery.min.js"></script>
+<script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/sb-admin-2.min.js"></script>
+<script>
+var hariTabs = <%= JSON.stringify(hariTabs) %>;
+
+function switchHari(key) {
+  document.querySelectorAll('.hari-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.hari-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('pane-' + key).classList.add('active');
+  document.querySelectorAll('.hari-tab').forEach(b => {
+    if ((b.getAttribute('onclick')||'').includes("'" + key + "'")) b.classList.add('active');
+  });
+}
+
+function editJam(id, label, mj, mm, aj, am, ist, urutan) {
+  document.getElementById('ej_label').value       = label;
+  document.getElementById('ej_mulai_jam').value   = mj;
+  document.getElementById('ej_mulai_menit').value = mm;
+  document.getElementById('ej_akhir_jam').value   = aj;
+  document.getElementById('ej_akhir_menit').value = am;
+  document.getElementById('ej_istirahat').value   = ist;
+  document.getElementById('ej_urutan').value      = urutan;
+  document.getElementById('editJamForm').action   = '/admin/jadwal/' + id + '/edit';
+  $('#modalEditJam').modal('show');
+}
+</script>
+</body>
+</html>

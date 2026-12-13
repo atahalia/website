@@ -175,7 +175,19 @@ exports.home = async (req, res) => {
     res.render('frontend/home', {
       title: 'Beranda', currentPage: 'home',
       profil, berita: beritaTerbaru, galeri, slider, jurusan, menuItems, mediaSosialFooter, linkTerkait, alumniHome, fasilitasHome,
-      artikelHome, fileDownloadHome, bkkHome, siteSettings, agendaHome, guruHome, moveBeritaHome
+      artikelHome, fileDownloadHome, bkkHome, siteSettings, agendaHome, guruHome, moveBeritaHome,
+      jadwalKBM: await (async () => {
+        try {
+          const [rows] = await db.query('SELECT hari,tipe,label,mulai_jam,mulai_menit,akhir_jam,akhir_menit,istirahat FROM jadwal_kbm ORDER BY hari,tipe,urutan');
+          const result = {};
+          rows.forEach(r => {
+            const key = r.hari === 1 ? `${r.hari}_${r.tipe}` : String(r.hari);
+            if (!result[key]) result[key] = [];
+            result[key].push({ label: r.label, mulai: r.mulai_jam*60+r.mulai_menit, akhir: r.akhir_jam*60+r.akhir_menit, istirahat: r.istirahat===1 });
+          });
+          return result;
+        } catch(e) { return {}; }
+      })()
     });
   } catch (error) {
     console.error(error);

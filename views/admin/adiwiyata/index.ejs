@@ -120,6 +120,7 @@
                       <td><%= p.deskripsi %></td>
                       <td><i class="<%= p.icon %>"></i> <small class="text-muted"><%= p.icon %></small></td>
                       <td>
+                        <button class="btn btn-sm btn-primary mr-1" onclick="editPencapaian(<%= p.id %>,'<%= p.tahun %>','<%= p.tingkat %>',`<%= p.deskripsi %>`, '<%= p.icon %>')"><i class="fas fa-edit"></i></button>
                         <form method="POST" action="/admin/adiwiyata/pencapaian/<%= p.id %>/delete" style="display:inline" onsubmit="return confirm('Hapus?')">
                           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                           <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
@@ -167,6 +168,7 @@
                         <span class="badge badge-<%= p.aktif?'success':'secondary' %> ml-auto"><%= p.aktif?'Aktif':'Nonaktif' %></span>
                       </div>
                       <p class="text-muted small mb-2"><%= p.deskripsi %></p>
+                      <button class="btn btn-sm btn-primary mr-1" onclick="editProgram(<%= p.id %>,'<%= p.nama %>',`<%= p.deskripsi %>`,'<%= p.icon %>','<%= p.warna %>',<%= p.urutan %>,<%= p.aktif %>)"><i class="fas fa-edit"></i> Edit</button>
                       <form method="POST" action="/admin/adiwiyata/program/<%= p.id %>/delete" style="display:inline" onsubmit="return confirm('Hapus?')">
                         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                         <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
@@ -278,6 +280,62 @@
     <%- include('../partials/footer') %>
   </div>
 </div>
+<!-- Modal Edit Pencapaian -->
+<div class="modal fade" id="modalEditPencapaian" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Edit Pencapaian</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+      <div class="modal-body">
+        <form id="ep_form" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" id="ep_id">
+          <div class="form-group"><label>Tahun</label><input type="text" id="ep_tahun" name="tahun" class="form-control" required></div>
+          <div class="form-group"><label>Tingkat</label>
+            <select id="ep_tingkat" name="tingkat" class="form-control">
+              <option value="Kabupaten/Kota">Kabupaten/Kota</option>
+              <option value="Provinsi">Provinsi</option>
+              <option value="Nasional">Nasional</option>
+              <option value="Mandiri">Mandiri</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Deskripsi</label><input type="text" id="ep_deskripsi" name="deskripsi" class="form-control"></div>
+          <div class="form-group"><label>Icon FontAwesome</label><input type="text" id="ep_icon" name="icon" class="form-control" placeholder="fas fa-award"></div>
+          <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-save mr-1"></i>Simpan</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Edit Program -->
+<div class="modal fade" id="modalEditProgram" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Edit Program</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+      <div class="modal-body">
+        <form id="epr_form" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" id="epr_id">
+          <div class="form-group"><label>Nama Program</label><input type="text" id="epr_nama" name="nama" class="form-control" required></div>
+          <div class="form-group"><label>Deskripsi</label><textarea id="epr_deskripsi" name="deskripsi" class="form-control" rows="3"></textarea></div>
+          <div class="row">
+            <div class="col-md-6"><div class="form-group"><label>Icon FA</label><input type="text" id="epr_icon" name="icon" class="form-control"></div></div>
+            <div class="col-md-3"><div class="form-group"><label>Warna</label><input type="color" id="epr_warna" name="warna" class="form-control"></div></div>
+            <div class="col-md-3"><div class="form-group"><label>Urutan</label><input type="number" id="epr_urutan" name="urutan" class="form-control"></div></div>
+          </div>
+          <div class="form-group"><label>Status</label>
+            <select id="epr_aktif" name="aktif" class="form-control">
+              <option value="1">Aktif</option>
+              <option value="0">Nonaktif</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-save mr-1"></i>Simpan</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="/assets/vendor/jquery/jquery.min.js"></script>
 <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 <script src="/assets/js/sb-admin-2.min.js"></script>
@@ -298,6 +356,30 @@ if (urlTab) {
     el.classList.add('active');
     document.querySelectorAll('.tab-btn').forEach(b => { if(b.getAttribute('onclick').includes("'"+urlTab+"'")) b.classList.add('active'); });
   }
+}
+
+// Edit Pencapaian
+function editPencapaian(id, tahun, tingkat, deskripsi, icon) {
+  document.getElementById('ep_id').value      = id;
+  document.getElementById('ep_tahun').value   = tahun;
+  document.getElementById('ep_tingkat').value = tingkat;
+  document.getElementById('ep_deskripsi').value = deskripsi;
+  document.getElementById('ep_icon').value    = icon;
+  document.getElementById('ep_form').action   = '/admin/adiwiyata/pencapaian/' + id + '/edit';
+  $('#modalEditPencapaian').modal('show');
+}
+
+// Edit Program
+function editProgram(id, nama, deskripsi, icon, warna, urutan, aktif) {
+  document.getElementById('epr_id').value       = id;
+  document.getElementById('epr_nama').value     = nama;
+  document.getElementById('epr_deskripsi').value = deskripsi;
+  document.getElementById('epr_icon').value     = icon;
+  document.getElementById('epr_warna').value    = warna;
+  document.getElementById('epr_urutan').value   = urutan;
+  document.getElementById('epr_aktif').value    = aktif;
+  document.getElementById('epr_form').action    = '/admin/adiwiyata/program/' + id + '/edit';
+  $('#modalEditProgram').modal('show');
 }
 </script>
 </body>

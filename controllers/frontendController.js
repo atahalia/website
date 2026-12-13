@@ -824,7 +824,9 @@ exports.moveIndex = async (req, res) => {
       allMitra,
       allMoveVideos,
       singkatJurusan,
-      detectPlatformEjs
+      detectPlatformEjs,
+      menuItems: await getMenuItems(),
+      profil: await getProfilSekolah()
     });
   } catch (err) {
     console.error('MOVE index error:', err);
@@ -930,7 +932,9 @@ exports.adiwiyataPage = async (req, res) => {
     res.render('frontend/adiwiyata', {
       title: 'Adiwiyata Nasional – SMKN 1 Kras',
       settings, pencapaian, program, galeri, dokumen,
-      kegiatan, video: videoEmbed, kategoriGaleri
+      kegiatan, video: videoEmbed, kategoriGaleri,
+      menuItems: await getMenuItems(),
+      profil: await getProfilSekolah()
     });
   } catch (err) {
     console.error('adiwiyataPage error:', err);
@@ -1020,6 +1024,8 @@ exports.siswaPage = async (req, res) => {
       stats,
       statsTingkat,
       statsJurusan,
+      menuItems: await getMenuItems(),
+      profil: await getProfilSekolah()
     });
   } catch (err) {
     console.error('siswaPage error:', err);

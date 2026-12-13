@@ -519,4 +519,19 @@ router.post('/move/:id/pelanggan/add',        isAuthenticated, csrfProtect, vali
 router.post('/move/pelanggan/:klid/edit',     isAuthenticated, csrfProtect, validateIdParam, moveContentController.pelangganEdit);
 router.post('/move/pelanggan/:klid/delete',   isAuthenticated, csrfProtect, validateIdParam, moveContentController.pelangganDelete);
 
+// ── ADIWIYATA ─────────────────────────────────────────────────────────────────
+const adiwiyataController = require('../controllers/adiwiyataController');
+router.get('/adiwiyata',                              isAuthenticated, adiwiyataController.adminIndex);
+router.post('/adiwiyata/settings',                    isAuthenticated, csrfProtect, adiwiyataController.saveSettings);
+router.post('/adiwiyata/pencapaian/add',              isAuthenticated, csrfProtect, adiwiyataController.pencapaianAdd);
+router.post('/adiwiyata/pencapaian/:id/edit',         isAuthenticated, csrfProtect, validateIdParam, adiwiyataController.pencapaianEdit);
+router.post('/adiwiyata/pencapaian/:id/delete',       isAuthenticated, csrfProtect, validateIdParam, adiwiyataController.pencapaianDelete);
+router.post('/adiwiyata/program/add',                 isAuthenticated, csrfProtect, adiwiyataController.programAdd);
+router.post('/adiwiyata/program/:id/edit',            isAuthenticated, csrfProtect, validateIdParam, adiwiyataController.programEdit);
+router.post('/adiwiyata/program/:id/delete',          isAuthenticated, csrfProtect, validateIdParam, adiwiyataController.programDelete);
+router.post('/adiwiyata/galeri/upload',               isAuthenticated, csrfProtect, uploadLimiter, adiwiyataController.galeriUpload);
+router.post('/adiwiyata/galeri/:id/delete',           isAuthenticated, csrfProtect, validateIdParam, adiwiyataController.galeriDelete);
+router.post('/adiwiyata/dokumen/upload',              isAuthenticated, csrfProtect, adiwiyataController.dokumenUpload);
+router.post('/adiwiyata/dokumen/:id/delete',          isAuthenticated, csrfProtect, validateIdParam, adiwiyataController.dokumenDelete);
+
 module.exports = router;

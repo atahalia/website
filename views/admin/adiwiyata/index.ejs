@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title><%= title %> - Admin Panel</title>
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png?v=4">
+  <link href="/assets/vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+  <link href="/assets/css/sb-admin-2.min.css" rel="stylesheet">
+  <style>
+    .tab-btn { cursor:pointer; padding:10px 20px; border:none; background:transparent; border-bottom:3px solid transparent; font-weight:600; color:#6c757d; }
+    .tab-btn.active { border-bottom-color:#1a56db; color:#1a56db; }
+    .tab-pane { display:none; } .tab-pane.active { display:block; }
+    .color-preview { width:24px;height:24px;border-radius:50%;display:inline-block;vertical-align:middle;border:2px solid #dee2e6; }
+  </style>
+</head>
+<body id="page-top">
+<div id="wrapper">
+  <%- include('../partials/sidebar') %>
+  <div id="content-wrapper" class="d-flex flex-column">
+    <div id="content">
+      <%- include('../partials/topbar', { user }) %>
+      <div class="container-fluid">
+
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-leaf text-success mr-2"></i>Kelola Adiwiyata</h1>
+          <a href="/adiwiyata" target="_blank" class="btn btn-sm btn-success"><i class="fas fa-eye mr-1"></i>Lihat Halaman</a>
+        </div>
+
+        <% if (success == 1) { %><div class="alert alert-success alert-dismissible fade show">Berhasil disimpan.<button type="button" class="close" data-dismiss="alert">&times;</button></div><% } %>
+        <% if (error) { %><div class="alert alert-danger alert-dismissible fade show"><%= error %><button type="button" class="close" data-dismiss="alert">&times;</button></div><% } %>
+
+        <!-- Tab Navigation -->
+        <div class="card shadow mb-0">
+          <div class="card-header p-0 border-bottom">
+            <div class="d-flex flex-wrap">
+              <button class="tab-btn <%= tab==='info'?'active':'' %>" onclick="switchTab('info')"><i class="fas fa-info-circle mr-1"></i>Info Utama</button>
+              <button class="tab-btn <%= tab==='pencapaian'?'active':'' %>" onclick="switchTab('pencapaian')"><i class="fas fa-award mr-1"></i>Pencapaian</button>
+              <button class="tab-btn <%= tab==='program'?'active':'' %>" onclick="switchTab('program')"><i class="fas fa-seedling mr-1"></i>Program</button>
+              <button class="tab-btn <%= tab==='galeri'?'active':'' %>" onclick="switchTab('galeri')"><i class="fas fa-images mr-1"></i>Galeri</button>
+              <button class="tab-btn <%= tab==='dokumen'?'active':'' %>" onclick="switchTab('dokumen')"><i class="fas fa-file-alt mr-1"></i>Dokumen</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ TAB INFO ═══ -->
+        <div id="tab-info" class="tab-pane <%= tab==='info'?'active':'' %>">
+          <div class="card shadow mb-4">
+            <div class="card-body">
+              <form method="POST" action="/admin/adiwiyata/settings">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div class="row">
+                  <div class="col-md-8">
+                    <div class="form-group">
+                      <label class="font-weight-bold">Judul Hero</label>
+                      <input type="text" name="hero_title" class="form-control" value="<%= settings.hero_title||'' %>">
+                    </div>
+                    <div class="form-group">
+                      <label class="font-weight-bold">Subtitle Hero</label>
+                      <textarea name="hero_subtitle" class="form-control" rows="3"><%= settings.hero_subtitle||'' %></textarea>
+                    </div>
+                    <div class="form-group">
+                      <label class="font-weight-bold">Tahun Pencapaian Nasional</label>
+                      <input type="text" name="hero_tahun" class="form-control" value="<%= settings.hero_tahun||'' %>" placeholder="cth: 2024" style="max-width:120px">
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="form-group">
+                      <label class="font-weight-bold">Tentang Adiwiyata</label>
+                      <textarea name="tentang" class="form-control" rows="5"><%= settings.tentang||'' %></textarea>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="font-weight-bold">Visi</label>
+                  <textarea name="visi" class="form-control" rows="3"><%= settings.visi||'' %></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="font-weight-bold">Misi <small class="text-muted">(pisahkan dengan baris baru)</small></label>
+                  <textarea name="misi" class="form-control" rows="5"><%= settings.misi||'' %></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i>Simpan</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ TAB PENCAPAIAN ═══ -->
+        <div id="tab-pencapaian" class="tab-pane <%= tab==='pencapaian'?'active':'' %>">
+          <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+              <h6 class="m-0 font-weight-bold text-primary">Riwayat Pencapaian</h6>
+              <button class="btn btn-sm btn-primary" onclick="$('#formAddPencapaian').toggle()"><i class="fas fa-plus mr-1"></i>Tambah</button>
+            </div>
+            <div class="card-body">
+              <div id="formAddPencapaian" style="display:none" class="border rounded p-3 mb-3 bg-light">
+                <form method="POST" action="/admin/adiwiyata/pencapaian/add">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <div class="row">
+                    <div class="col-md-2"><div class="form-group"><label>Tahun</label><input type="text" name="tahun" class="form-control" placeholder="2024"></div></div>
+                    <div class="col-md-3"><div class="form-group"><label>Tingkat</label>
+                      <select name="tingkat" class="form-control">
+                        <option>Kabupaten/Kota</option><option>Provinsi</option><option>Nasional</option><option>Mandiri</option>
+                      </select>
+                    </div></div>
+                    <div class="col-md-5"><div class="form-group"><label>Deskripsi</label><input type="text" name="deskripsi" class="form-control"></div></div>
+                    <div class="col-md-2"><div class="form-group"><label>Icon FA</label><input type="text" name="icon" class="form-control" value="fas fa-award"></div></div>
+                  </div>
+                  <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-save mr-1"></i>Simpan</button>
+                </form>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                  <thead class="thead-light"><tr><th>Tahun</th><th>Tingkat</th><th>Deskripsi</th><th>Icon</th><th>Aksi</th></tr></thead>
+                  <tbody>
+                    <% pencapaian.forEach(function(p) { %>
+                    <tr>
+                      <td><strong><%= p.tahun %></strong></td>
+                      <td><span class="badge badge-<%= p.tingkat==='Nasional'?'danger':p.tingkat==='Provinsi'?'warning':'info' %>"><%= p.tingkat %></span></td>
+                      <td><%= p.deskripsi %></td>
+                      <td><i class="<%= p.icon %>"></i> <small class="text-muted"><%= p.icon %></small></td>
+                      <td>
+                        <form method="POST" action="/admin/adiwiyata/pencapaian/<%= p.id %>/delete" style="display:inline" onsubmit="return confirm('Hapus?')">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                          <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                        </form>
+                      </td>
+                    </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ TAB PROGRAM ═══ -->
+        <div id="tab-program" class="tab-pane <%= tab==='program'?'active':'' %>">
+          <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+              <h6 class="m-0 font-weight-bold text-primary">Program Lingkungan</h6>
+              <button class="btn btn-sm btn-primary" onclick="$('#formAddProgram').toggle()"><i class="fas fa-plus mr-1"></i>Tambah</button>
+            </div>
+            <div class="card-body">
+              <div id="formAddProgram" style="display:none" class="border rounded p-3 mb-3 bg-light">
+                <form method="POST" action="/admin/adiwiyata/program/add">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <div class="row">
+                    <div class="col-md-3"><div class="form-group"><label>Nama Program</label><input type="text" name="nama" class="form-control" required></div></div>
+                    <div class="col-md-4"><div class="form-group"><label>Deskripsi</label><textarea name="deskripsi" class="form-control" rows="2"></textarea></div></div>
+                    <div class="col-md-2"><div class="form-group"><label>Icon FA</label><input type="text" name="icon" class="form-control" value="fas fa-leaf"></div></div>
+                    <div class="col-md-2"><div class="form-group"><label>Warna</label><input type="color" name="warna" class="form-control" value="#10b981"></div></div>
+                    <div class="col-md-1"><div class="form-group"><label>Urutan</label><input type="number" name="urutan" class="form-control" value="0"></div></div>
+                  </div>
+                  <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-save mr-1"></i>Simpan</button>
+                </form>
+              </div>
+              <div class="row">
+                <% program.forEach(function(p) { %>
+                <div class="col-md-4 mb-3">
+                  <div class="card border-left-success h-100">
+                    <div class="card-body">
+                      <div class="d-flex align-items-center mb-2">
+                        <span class="color-preview mr-2" style="background:<%= p.warna %>"></span>
+                        <i class="<%= p.icon %> mr-2" style="color:<%= p.warna %>"></i>
+                        <strong><%= p.nama %></strong>
+                        <span class="badge badge-<%= p.aktif?'success':'secondary' %> ml-auto"><%= p.aktif?'Aktif':'Nonaktif' %></span>
+                      </div>
+                      <p class="text-muted small mb-2"><%= p.deskripsi %></p>
+                      <form method="POST" action="/admin/adiwiyata/program/<%= p.id %>/delete" style="display:inline" onsubmit="return confirm('Hapus?')">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+                <% }) %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ TAB GALERI ═══ -->
+        <div id="tab-galeri" class="tab-pane <%= tab==='galeri'?'active':'' %>">
+          <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+              <h6 class="m-0 font-weight-bold text-primary">Galeri Foto</h6>
+              <button class="btn btn-sm btn-primary" onclick="$('#formUploadGaleri').toggle()"><i class="fas fa-upload mr-1"></i>Upload</button>
+            </div>
+            <div class="card-body">
+              <div id="formUploadGaleri" style="display:none" class="border rounded p-3 mb-3 bg-light">
+                <form method="POST" action="/admin/adiwiyata/galeri/upload" enctype="multipart/form-data">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <div class="row">
+                    <div class="col-md-4"><div class="form-group"><label>Foto</label><input type="file" name="gambar" class="form-control-file" accept="image/*" required></div></div>
+                    <div class="col-md-4"><div class="form-group"><label>Judul</label><input type="text" name="judul" class="form-control"></div></div>
+                    <div class="col-md-3"><div class="form-group"><label>Kategori</label>
+                      <input type="text" name="kategori" class="form-control" value="Umum" placeholder="cth: Kegiatan, Fasilitas">
+                    </div></div>
+                  </div>
+                  <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-upload mr-1"></i>Upload</button>
+                </form>
+              </div>
+              <div class="row">
+                <% galeri.forEach(function(g) { %>
+                <div class="col-md-2 col-sm-3 mb-3">
+                  <div class="position-relative">
+                    <img src="/uploads/<%= g.gambar %>" class="img-fluid rounded" style="width:100%;height:100px;object-fit:cover">
+                    <div class="mt-1 small text-muted text-truncate"><%= g.judul||g.kategori %></div>
+                    <form method="POST" action="/admin/adiwiyata/galeri/<%= g.id %>/delete" onsubmit="return confirm('Hapus foto?')">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button class="btn btn-xs btn-danger mt-1" style="font-size:.7rem;padding:2px 8px"><i class="fas fa-trash"></i> Hapus</button>
+                    </form>
+                  </div>
+                </div>
+                <% }) %>
+                <% if (!galeri.length) { %><div class="col-12 text-center text-muted py-4">Belum ada foto.</div><% } %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ TAB DOKUMEN ═══ -->
+        <div id="tab-dokumen" class="tab-pane <%= tab==='dokumen'?'active':'' %>">
+          <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+              <h6 class="m-0 font-weight-bold text-primary">Dokumen & Sertifikat</h6>
+              <button class="btn btn-sm btn-primary" onclick="$('#formUploadDokumen').toggle()"><i class="fas fa-plus mr-1"></i>Tambah</button>
+            </div>
+            <div class="card-body">
+              <div id="formUploadDokumen" style="display:none" class="border rounded p-3 mb-3 bg-light">
+                <form method="POST" action="/admin/adiwiyata/dokumen/upload" enctype="multipart/form-data">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <div class="row">
+                    <div class="col-md-3"><div class="form-group"><label>Nama Dokumen</label><input type="text" name="nama" class="form-control" required></div></div>
+                    <div class="col-md-2"><div class="form-group"><label>Tipe</label>
+                      <select name="tipe" class="form-control"><option>SK</option><option>Sertifikat</option><option>Laporan</option><option>Foto</option><option>Lainnya</option></select>
+                    </div></div>
+                    <div class="col-md-2"><div class="form-group"><label>Tahun</label><input type="text" name="tahun" class="form-control" placeholder="2024"></div></div>
+                    <div class="col-md-3"><div class="form-group"><label>File (PDF/Gambar)</label><input type="file" name="file" class="form-control-file"></div></div>
+                    <div class="col-md-2"><div class="form-group"><label>Tampil Publik</label>
+                      <select name="publik" class="form-control"><option value="1">Ya</option><option value="0">Tidak</option></select>
+                    </div></div>
+                  </div>
+                  <div class="form-group"><label>Deskripsi</label><textarea name="deskripsi" class="form-control" rows="2"></textarea></div>
+                  <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-save mr-1"></i>Simpan</button>
+                </form>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                  <thead class="thead-light"><tr><th>Nama</th><th>Tipe</th><th>Tahun</th><th>File</th><th>Publik</th><th>Aksi</th></tr></thead>
+                  <tbody>
+                    <% dokumen.forEach(function(d) { %>
+                    <tr>
+                      <td><strong><%= d.nama %></strong><% if(d.deskripsi){ %><br><small class="text-muted"><%= d.deskripsi %></small><% } %></td>
+                      <td><span class="badge badge-info"><%= d.tipe %></span></td>
+                      <td><%= d.tahun||'-' %></td>
+                      <td><% if(d.file){ %><a href="/uploads/<%= d.file %>" target="_blank" class="btn btn-xs btn-outline-primary" style="font-size:.75rem"><i class="fas fa-download mr-1"></i>Unduh</a><% } else { %><span class="text-muted">-</span><% } %></td>
+                      <td><span class="badge badge-<%= d.publik?'success':'secondary' %>"><%= d.publik?'Ya':'Tidak' %></span></td>
+                      <td>
+                        <form method="POST" action="/admin/adiwiyata/dokumen/<%= d.id %>/delete" style="display:inline" onsubmit="return confirm('Hapus dokumen?')">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                          <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                        </form>
+                      </td>
+                    </tr>
+                    <% }) %>
+                    <% if(!dokumen.length){ %><tr><td colspan="6" class="text-center text-muted">Belum ada dokumen.</td></tr><% } %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <%- include('../partials/footer') %>
+  </div>
+</div>
+<script src="/assets/vendor/jquery/jquery.min.js"></script>
+<script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/sb-admin-2.min.js"></script>
+<script>
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+// Auto buka tab dari URL
+var urlTab = new URLSearchParams(location.search).get('tab');
+if (urlTab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  var el = document.getElementById('tab-' + urlTab);
+  if (el) {
+    el.classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(b => { if(b.getAttribute('onclick').includes("'"+urlTab+"'")) b.classList.add('active'); });
+  }
+}
+</script>
+</body>
+</html>

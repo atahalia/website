@@ -900,7 +900,31 @@ exports.moveBeritaDetail = async (req, res) => {
   }
 };
 
-// ── HALAMAN SISWA ─────────────────────────────────────────────────────────────
+// ── HALAMAN ADIWIYATA PUBLIK ──────────────────────────────────────────────
+exports.adiwiyataPage = async (req, res) => {
+  try {
+    const dbAdw = require('../config/database');
+    const getSettings = async () => {
+      const [rows] = await dbAdw.query('SELECT setting_key, setting_value FROM adiwiyata_settings');
+      const s = {};
+      rows.forEach(r => { s[r.setting_key] = r.setting_value; });
+      return s;
+    };
+    const settings     = await getSettings();
+    const [pencapaian] = await dbAdw.query('SELECT * FROM adiwiyata_pencapaian ORDER BY urutan ASC, tahun ASC');
+    const [program]    = await dbAdw.query('SELECT * FROM adiwiyata_program WHERE aktif=1 ORDER BY urutan ASC');
+    const [galeri]     = await dbAdw.query('SELECT * FROM adiwiyata_galeri ORDER BY urutan ASC, created_at DESC LIMIT 24');
+    const [dokumen]    = await dbAdw.query("SELECT * FROM adiwiyata_dokumen WHERE publik=1 ORDER BY created_at DESC");
+    const kategoriGaleri = [...new Set(galeri.map(g => g.kategori).filter(Boolean))];
+    res.render('frontend/adiwiyata', {
+      title: 'Adiwiyata Nasional – SMKN 1 Kras',
+      settings, pencapaian, program, galeri, dokumen, kategoriGaleri
+    });
+  } catch (err) {
+    console.error('adiwiyataPage error:', err);
+    res.status(500).send('Terjadi kesalahan');
+  }
+};
 exports.siswaPage = async (req, res) => {
   try {
     const dbSiswa = require('../config/database');

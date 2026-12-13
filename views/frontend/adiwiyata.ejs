@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <% seoTitle = 'Adiwiyata Nasional'; seoDesc = 'SMKN 1 Kras meraih penghargaan Adiwiyata Nasional - sekolah peduli dan berbudaya lingkungan hidup.'; seoUrl = '/adiwiyata'; %>
+  <%- include('partials/_seo') %>
+  <link href="/assets/vendor/bootstrap5/bootstrap.min.css" rel="stylesheet">
+  <link href="/assets/vendor/fontawesome6/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/theme.css">
+  <style>
+    :root {
+      --green-1: #052e16;
+      --green-2: #14532d;
+      --green-3: #166534;
+      --green-4: #15803d;
+      --green-5: #16a34a;
+      --green-6: #22c55e;
+      --green-light: #f0fdf4;
+      --green-mid: #dcfce7;
+    }
+    body { font-family:'Inter',sans-serif; }
+
+    /* ── HERO ── */
+    .adw-hero {
+      position: relative;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--green-1) 0%, var(--green-2) 40%, var(--green-3) 70%, #0f4c20 100%);
+      display: flex; align-items: center;
+      overflow: hidden;
+    }
+    .adw-hero::before {
+      content:''; position:absolute; inset:0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2322c55e' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .adw-hero-badge {
+      display:inline-flex; align-items:center; gap:8px;
+      background:rgba(34,197,94,.2); border:1px solid rgba(34,197,94,.4);
+      color:#86efac; font-size:.78rem; font-weight:700; letter-spacing:1.5px;
+      text-transform:uppercase; padding:6px 16px; border-radius:50px; margin-bottom:20px;
+    }
+    .adw-hero-badge i { color:#22c55e; }
+    .adw-hero h1 { font-size:clamp(2rem,5vw,3.5rem); font-weight:900; color:#fff; line-height:1.1; margin-bottom:16px; }
+    .adw-hero h1 span { color:#86efac; }
+    .adw-hero p  { font-size:1.05rem; color:#bbf7d0; max-width:580px; line-height:1.75; }
+    .adw-hero-tahun {
+      display:inline-flex; align-items:center; gap:12px;
+      background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15);
+      border-radius:16px; padding:12px 24px; margin-top:28px; color:#fff;
+    }
+    .adw-hero-tahun .num { font-size:2rem; font-weight:900; color:#86efac; }
+    .adw-hero-tahun .lbl { font-size:.8rem; color:#bbf7d0; }
+    .adw-emblem {
+      width:220px; height:220px; border-radius:50%;
+      background:linear-gradient(135deg,rgba(34,197,94,.2),rgba(16,185,129,.1));
+      border:3px solid rgba(34,197,94,.3);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      text-align:center; color:#fff;
+    }
+    .adw-emblem i { font-size:4rem; color:#86efac; margin-bottom:12px; }
+    .adw-emblem .e-title { font-size:1rem; font-weight:800; }
+    .adw-emblem .e-sub { font-size:.75rem; color:#bbf7d0; }
+    .adw-scroll-hint { position:absolute; bottom:32px; left:50%; transform:translateX(-50%); color:rgba(255,255,255,.4); font-size:.8rem; text-align:center; }
+    .adw-scroll-hint i { display:block; font-size:1.2rem; animation:bounce .8s infinite alternate; }
+    @keyframes bounce { to { transform:translateY(8px); } }
+
+    /* ── PENCAPAIAN TIMELINE ── */
+    .adw-timeline { position:relative; padding-left:40px; }
+    .adw-timeline::before { content:''; position:absolute; left:14px; top:0; bottom:0; width:2px; background:linear-gradient(to bottom,var(--green-5),var(--green-6)); }
+    .adw-tl-item { position:relative; margin-bottom:32px; }
+    .adw-tl-dot {
+      position:absolute; left:-33px; top:4px;
+      width:20px; height:20px; border-radius:50%;
+      background:var(--green-5); border:3px solid #fff;
+      box-shadow:0 0 0 3px var(--green-5);
+      display:flex; align-items:center; justify-content:center;
+    }
+    .adw-tl-card {
+      background:#fff; border-radius:16px; padding:20px 24px;
+      box-shadow:0 4px 20px rgba(0,0,0,.07);
+      border-left:4px solid var(--green-5);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .adw-tl-card:hover { transform:translateX(4px); box-shadow:0 8px 28px rgba(0,0,0,.12); }
+    .adw-tl-tahun { font-size:.72rem; font-weight:800; color:var(--green-4); letter-spacing:1px; text-transform:uppercase; }
+    .adw-tl-tingkat { display:inline-block; padding:3px 12px; border-radius:20px; font-size:.75rem; font-weight:700; margin:4px 0 8px; }
+    .tingkat-nasional  { background:#fef2f2; color:#dc2626; }
+    .tingkat-provinsi  { background:#fffbeb; color:#d97706; }
+    .tingkat-kabupaten { background:#eff6ff; color:#2563eb; }
+    .tingkat-mandiri   { background:#f5f3ff; color:#7c3aed; }
+
+    /* ── PROGRAM GRID ── */
+    .adw-program-card {
+      background:#fff; border-radius:20px; padding:28px 24px;
+      box-shadow:0 4px 20px rgba(0,0,0,.07);
+      border-top:4px solid var(--clr);
+      transition: transform .2s, box-shadow .2s;
+      height:100%;
+    }
+    .adw-program-card:hover { transform:translateY(-6px); box-shadow:0 12px 32px rgba(0,0,0,.12); }
+    .adw-program-icon {
+      width:56px; height:56px; border-radius:16px;
+      background:color-mix(in srgb, var(--clr) 15%, transparent);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.4rem; color:var(--clr); margin-bottom:16px;
+    }
+    .adw-program-card h5 { font-size:1rem; font-weight:800; color:#0f172a; margin-bottom:8px; }
+    .adw-program-card p  { font-size:.85rem; color:#64748b; line-height:1.6; margin:0; }
+
+    /* ── GALERI ── */
+    .adw-galeri-grid { columns:2; column-gap:12px; }
+    @media(min-width:768px){ .adw-galeri-grid { columns:3; } }
+    @media(min-width:1200px){ .adw-galeri-grid { columns:4; } }
+    .adw-galeri-item {
+      break-inside:avoid; margin-bottom:12px; border-radius:12px;
+      overflow:hidden; cursor:zoom-in; position:relative;
+    }
+    .adw-galeri-item img { width:100%; display:block; transition:transform .3s; }
+    .adw-galeri-item:hover img { transform:scale(1.04); }
+    .adw-galeri-item .overlay {
+      position:absolute; inset:0; background:rgba(0,0,0,.0);
+      display:flex; align-items:flex-end; padding:12px;
+      transition:background .3s;
+    }
+    .adw-galeri-item:hover .overlay { background:rgba(0,0,0,.35); }
+    .adw-galeri-item .overlay span {
+      color:#fff; font-size:.78rem; font-weight:600; opacity:0; transition:opacity .3s;
+    }
+    .adw-galeri-item:hover .overlay span { opacity:1; }
+
+    /* ── VISI MISI ── */
+    .adw-vm-card {
+      background:linear-gradient(135deg,var(--green-1),var(--green-2));
+      border-radius:24px; padding:40px; color:#fff; height:100%;
+    }
+    .adw-vm-title { font-size:.72rem; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:#86efac; margin-bottom:12px; }
+    .adw-vm-card h3 { font-size:1.3rem; font-weight:800; margin-bottom:16px; }
+    .adw-vm-card p  { color:#bbf7d0; line-height:1.75; font-size:.92rem; }
+    .adw-misi-list { list-style:none; padding:0; margin:0; }
+    .adw-misi-list li { display:flex; gap:12px; align-items:flex-start; margin-bottom:12px; color:#bbf7d0; font-size:.88rem; line-height:1.6; }
+    .adw-misi-list li::before { content:''; width:8px; height:8px; border-radius:50%; background:#22c55e; flex-shrink:0; margin-top:6px; }
+
+    /* ── DOKUMEN ── */
+    .adw-dok-card {
+      background:#fff; border-radius:16px; padding:20px;
+      box-shadow:0 2px 12px rgba(0,0,0,.06);
+      display:flex; gap:16px; align-items:center;
+      transition:transform .2s, box-shadow .2s;
+    }
+    .adw-dok-card:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(0,0,0,.1); }
+    .adw-dok-icon { width:48px; height:48px; border-radius:12px; background:var(--green-mid); display:flex; align-items:center; justify-content:center; flex-shrink:0; color:var(--green-4); font-size:1.3rem; }
+    .adw-dok-nama { font-weight:700; font-size:.92rem; color:#0f172a; }
+    .adw-dok-meta { font-size:.75rem; color:#64748b; }
+
+    /* ── LIGHTBOX ── */
+    #adw-lightbox { display:none; position:fixed; inset:0; background:rgba(0,0,0,.9); z-index:9999; align-items:center; justify-content:center; padding:20px; cursor:zoom-out; }
+    #adw-lightbox.open { display:flex; }
+    #adw-lightbox img { max-width:95vw; max-height:90vh; border-radius:8px; cursor:default; }
+    #adw-lightbox-close { position:fixed; top:16px; right:20px; color:#fff; font-size:2rem; cursor:pointer; }
+
+    /* ── SECTION ── */
+    .adw-section { padding:80px 0; }
+    .adw-section-alt { background:var(--green-light); }
+    .adw-section-dark { background:linear-gradient(135deg,var(--green-1),var(--green-2)); }
+    .adw-label { display:inline-flex; align-items:center; gap:6px; font-size:.72rem; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--green-4); margin-bottom:12px; }
+    .adw-label-light { color:#86efac; }
+    .adw-title { font-size:clamp(1.6rem,3vw,2.2rem); font-weight:900; color:#0f172a; }
+    .adw-title-light { color:#fff; }
+    .adw-sub { color:#64748b; max-width:560px; line-height:1.7; }
+    .adw-sub-light { color:#bbf7d0; }
+
+    /* ── FILTER GALERI ── */
+    .adw-filter-btn { border:2px solid var(--green-5); color:var(--green-4); background:transparent; border-radius:50px; padding:6px 18px; font-size:.82rem; font-weight:600; cursor:pointer; transition:.2s; }
+    .adw-filter-btn.active, .adw-filter-btn:hover { background:var(--green-5); color:#fff; }
+
+    @media(max-width:768px) {
+      .adw-hero { min-height:auto; padding:100px 0 60px; }
+      .adw-emblem { width:150px; height:150px; }
+      .adw-emblem i { font-size:2.5rem; }
+      .adw-section { padding:48px 0; }
+    }
+  </style>
+</head>
+<body>
+<%- include('partials/navbar') %>
+
+<!-- ═══ HERO ═══════════════════════════════════════════════════════════ -->
+<section class="adw-hero">
+  <div class="container position-relative py-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="adw-hero-badge"><i class="fas fa-leaf"></i> Program Adiwiyata</div>
+        <h1><%- (settings.hero_title||'Sekolah Adiwiyata Nasional').replace('Nasional','<span>Nasional</span>') %></h1>
+        <p><%= settings.hero_subtitle||'' %></p>
+        <div class="adw-hero-tahun">
+          <div>
+            <div class="num"><%= settings.hero_tahun||'2024' %></div>
+            <div class="lbl">Tahun Pencapaian</div>
+          </div>
+          <div style="border-left:1px solid rgba(255,255,255,.2);height:40px;margin:0 4px"></div>
+          <div>
+            <div class="num"><i class="fas fa-award" style="font-size:1.6rem;color:#fbbf24"></i></div>
+            <div class="lbl">Adiwiyata Nasional</div>
+          </div>
+        </div>
+        <div class="mt-4 d-flex gap-3 flex-wrap">
+          <a href="#pencapaian" class="btn btn-success px-4 py-2 rounded-pill fw-bold">
+            <i class="fas fa-award me-2"></i>Lihat Pencapaian
+          </a>
+          <a href="#program" class="btn btn-outline-light px-4 py-2 rounded-pill fw-bold">
+            <i class="fas fa-seedling me-2"></i>Program Kami
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-5 d-flex justify-content-center">
+        <div class="adw-emblem">
+          <i class="fas fa-leaf"></i>
+          <div class="e-title">Adiwiyata<br>Nasional</div>
+          <div class="e-sub">SMKN 1 Kras • <%= settings.hero_tahun||'2024' %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="adw-scroll-hint">
+    <i class="fas fa-chevron-down"></i>
+    <span>Scroll untuk melihat lebih</span>
+  </div>
+</section>
+
+<!-- ═══ TENTANG ══════════════════════════════════════════════════════════ -->
+<section class="adw-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="adw-label"><i class="fas fa-info-circle"></i> Tentang</div>
+        <h2 class="adw-title mb-4">Apa itu Adiwiyata?</h2>
+        <p style="color:#475569;line-height:1.8;font-size:.95rem"><%= settings.tentang||'' %></p>
+        <div class="d-flex gap-4 mt-4 flex-wrap">
+          <div style="text-align:center">
+            <div style="font-size:2rem;font-weight:900;color:var(--green-4)"><%= pencapaian.length %>+</div>
+            <div style="font-size:.78rem;color:#64748b">Penghargaan</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:2rem;font-weight:900;color:var(--green-4)"><%= program.length %></div>
+            <div style="font-size:.78rem;color:#64748b">Program Aktif</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:2rem;font-weight:900;color:var(--green-4)"><%= galeri.length %></div>
+            <div style="font-size:.78rem;color:#64748b">Dokumentasi</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div style="background:var(--green-light);border-radius:24px;padding:36px">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+            <div style="width:48px;height:48px;background:var(--green-5);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.3rem"><i class="fas fa-award"></i></div>
+            <div>
+              <div style="font-weight:800;color:#0f172a">Adiwiyata Nasional <%= settings.hero_tahun||'2024' %></div>
+              <div style="font-size:.8rem;color:var(--green-4)">Kementerian Lingkungan Hidup dan Kehutanan RI</div>
+            </div>
+          </div>
+          <p style="color:#475569;font-size:.88rem;line-height:1.75;margin:0">Penghargaan Adiwiyata Nasional merupakan pengakuan tertinggi dari pemerintah pusat atas komitmen sekolah dalam mewujudkan pendidikan berwawasan lingkungan hidup.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PENCAPAIAN TIMELINE ═══════════════════════════════════════════════ -->
+<% if (pencapaian.length > 0) { %>
+<section class="adw-section adw-section-alt" id="pencapaian">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="adw-label justify-content-center"><i class="fas fa-history"></i> Perjalanan</div>
+      <h2 class="adw-title">Riwayat Pencapaian</h2>
+      <p class="adw-sub mx-auto mt-2">Perjalanan panjang menuju pengakuan nasional sebagai sekolah berwawasan lingkungan.</p>
+    </div>
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="adw-timeline">
+          <% pencapaian.forEach(function(p) { %>
+          <div class="adw-tl-item">
+            <div class="adw-tl-dot"><i class="<%= p.icon||'fas fa-award' %>" style="font-size:.5rem;color:#fff"></i></div>
+            <div class="adw-tl-card">
+              <div class="adw-tl-tahun"><%= p.tahun %></div>
+              <span class="adw-tl-tingkat tingkat-<%= p.tingkat.toLowerCase().split('/')[0] %>"><%= p.tingkat %></span>
+              <p style="color:#475569;font-size:.9rem;margin:0"><%= p.deskripsi %></p>
+            </div>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- ═══ PROGRAM ══════════════════════════════════════════════════════════ -->
+<% if (program.length > 0) { %>
+<section class="adw-section" id="program">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="adw-label justify-content-center"><i class="fas fa-seedling"></i> Kegiatan</div>
+      <h2 class="adw-title">Program Lingkungan Hidup</h2>
+      <p class="adw-sub mx-auto mt-2">Berbagai program nyata yang kami jalankan untuk mewujudkan sekolah ramah lingkungan.</p>
+    </div>
+    <div class="row g-4">
+      <% program.forEach(function(p) { %>
+      <div class="col-md-6 col-lg-4">
+        <div class="adw-program-card" style="--clr:<%= p.warna||'#10b981' %>">
+          <div class="adw-program-icon"><i class="<%= p.icon||'fas fa-leaf' %>"></i></div>
+          <h5><%= p.nama %></h5>
+          <p><%= p.deskripsi %></p>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- ═══ VISI MISI ══════════════════════════════════════════════════════ -->
+<% if (settings.visi || settings.misi) { %>
+<section class="adw-section adw-section-alt" id="visi-misi">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="adw-label justify-content-center"><i class="fas fa-bullseye"></i> Komitmen</div>
+      <h2 class="adw-title">Visi & Misi Lingkungan</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="adw-vm-card">
+          <div class="adw-vm-title"><i class="fas fa-eye me-2"></i>Visi</div>
+          <h3>Sekolah Berwawasan Lingkungan</h3>
+          <p><%= settings.visi||'' %></p>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="adw-vm-card" style="background:linear-gradient(135deg,#064e3b,#065f46)">
+          <div class="adw-vm-title"><i class="fas fa-tasks me-2"></i>Misi</div>
+          <h3>Langkah Nyata Kami</h3>
+          <ul class="adw-misi-list">
+            <% (settings.misi||'').split('\n').filter(m=>m.trim()).forEach(function(m) { %>
+            <li><%= m.replace(/^\d+\.\s*/,'') %></li>
+            <% }) %>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- ═══ GALERI ══════════════════════════════════════════════════════════ -->
+<% if (galeri.length > 0) { %>
+<section class="adw-section" id="galeri">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="adw-label justify-content-center"><i class="fas fa-images"></i> Dokumentasi</div>
+      <h2 class="adw-title">Galeri Kegiatan</h2>
+      <p class="adw-sub mx-auto mt-2">Momen nyata kegiatan lingkungan hidup di SMKN 1 Kras.</p>
+    </div>
+    <% if (kategoriGaleri.length > 1) { %>
+    <div class="d-flex flex-wrap gap-2 justify-content-center mb-4">
+      <button class="adw-filter-btn active" data-filter="all">Semua</button>
+      <% kategoriGaleri.forEach(function(k) { %>
+      <button class="adw-filter-btn" data-filter="<%= k %>"><%= k %></button>
+      <% }) %>
+    </div>
+    <% } %>
+    <div class="adw-galeri-grid" id="galeriGrid">
+      <% galeri.forEach(function(g) { %>
+      <div class="adw-galeri-item" data-kategori="<%= g.kategori||'Umum' %>" onclick="zoomAdw(this)">
+        <img src="/uploads/<%= g.gambar %>" alt="<%= g.judul||'Adiwiyata' %>" loading="lazy">
+        <div class="overlay"><span><%= g.judul||'' %></span></div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- ═══ DOKUMEN ══════════════════════════════════════════════════════════ -->
+<% if (dokumen.length > 0) { %>
+<section class="adw-section adw-section-alt" id="dokumen">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="adw-label justify-content-center"><i class="fas fa-file-alt"></i> Transparansi</div>
+      <h2 class="adw-title">Dokumen & Sertifikat</h2>
+      <p class="adw-sub mx-auto mt-2">Dokumen resmi terkait program Adiwiyata SMKN 1 Kras.</p>
+    </div>
+    <div class="row g-3">
+      <% dokumen.forEach(function(d) { %>
+      <div class="col-md-6 col-lg-4">
+        <div class="adw-dok-card">
+          <div class="adw-dok-icon">
+            <i class="fas fa-<%= d.tipe==='Sertifikat'?'certificate':d.tipe==='SK'?'file-signature':d.tipe==='Laporan'?'chart-bar':'file-alt' %>"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="adw-dok-nama"><%= d.nama %></div>
+            <div class="adw-dok-meta"><span class="badge bg-success bg-opacity-10 text-success me-1"><%= d.tipe %></span><%= d.tahun||'' %></div>
+            <% if(d.deskripsi){ %><div class="adw-dok-meta mt-1"><%= d.deskripsi %></div><% } %>
+          </div>
+          <% if(d.file){ %>
+          <a href="/uploads/<%= d.file %>" target="_blank" class="btn btn-sm btn-outline-success" style="white-space:nowrap">
+            <i class="fas fa-download"></i>
+          </a>
+          <% } %>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- Lightbox -->
+<div id="adw-lightbox" onclick="closeAdwLightbox()">
+  <span id="adw-lightbox-close" onclick="closeAdwLightbox()">&times;</span>
+  <img id="adw-lightbox-img" src="" alt="" onclick="event.stopPropagation()">
+</div>
+
+<%- include('partials/footer') %>
+<script src="/assets/vendor/bootstrap5/bootstrap.bundle.min.js"></script>
+<script>
+// Lightbox
+function zoomAdw(el) {
+  var img = el.querySelector('img');
+  document.getElementById('adw-lightbox-img').src = img.src;
+  document.getElementById('adw-lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeAdwLightbox() {
+  document.getElementById('adw-lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeAdwLightbox(); });
+
+// Filter galeri
+document.querySelectorAll('.adw-filter-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.adw-filter-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    var filter = this.dataset.filter;
+    document.querySelectorAll('.adw-galeri-item').forEach(function(item) {
+      if (filter === 'all' || item.dataset.kategori === filter) {
+        item.style.display = '';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+  });
+});
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(function(a) {
+  a.addEventListener('click', function(e) {
+    var target = document.querySelector(this.getAttribute('href'));
+    if (target) { e.preventDefault(); target.scrollIntoView({ behavior:'smooth', block:'start' }); }
+  });
+});
+</script>
+</body>
+</html>

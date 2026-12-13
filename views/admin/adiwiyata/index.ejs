@@ -39,6 +39,8 @@
               <button class="tab-btn <%= tab==='program'?'active':'' %>" onclick="switchTab('program')"><i class="fas fa-seedling mr-1"></i>Program</button>
               <button class="tab-btn <%= tab==='galeri'?'active':'' %>" onclick="switchTab('galeri')"><i class="fas fa-images mr-1"></i>Galeri</button>
               <button class="tab-btn <%= tab==='dokumen'?'active':'' %>" onclick="switchTab('dokumen')"><i class="fas fa-file-alt mr-1"></i>Dokumen</button>
+              <button class="tab-btn <%= tab==='kegiatan'?'active':'' %>" onclick="switchTab('kegiatan')"><i class="fas fa-calendar-check mr-1"></i>Kegiatan</button>
+              <button class="tab-btn <%= tab==='video'?'active':'' %>" onclick="switchTab('video')"><i class="fab fa-youtube mr-1"></i>Video</button>
             </div>
           </div>
         </div>
@@ -280,6 +282,114 @@
     <%- include('../partials/footer') %>
   </div>
 </div>
+        <!-- ═══ TAB KEGIATAN ═══ -->
+        <div id="tab-kegiatan" class="tab-pane <%= tab==='kegiatan'?'active':'' %>">
+          <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+              <h6 class="m-0 font-weight-bold text-primary">Kegiatan Lingkungan</h6>
+              <button class="btn btn-sm btn-primary" onclick="$('#formAddKegiatan').toggle()"><i class="fas fa-plus mr-1"></i>Tambah</button>
+            </div>
+            <div class="card-body">
+              <div id="formAddKegiatan" style="display:none" class="border rounded p-3 mb-3 bg-light">
+                <form method="POST" action="/admin/adiwiyata/kegiatan/add" enctype="multipart/form-data">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <div class="row">
+                    <div class="col-md-4"><div class="form-group"><label>Judul Kegiatan</label><input type="text" name="judul" class="form-control" required></div></div>
+                    <div class="col-md-2"><div class="form-group"><label>Tanggal</label><input type="date" name="tanggal" class="form-control"></div></div>
+                    <div class="col-md-3"><div class="form-group"><label>Lokasi</label><input type="text" name="lokasi" class="form-control"></div></div>
+                    <div class="col-md-2"><div class="form-group"><label>Kategori</label><input type="text" name="kategori" class="form-control" value="Umum"></div></div>
+                    <div class="col-md-1"><div class="form-group"><label>Urutan</label><input type="number" name="urutan" class="form-control" value="0"></div></div>
+                  </div>
+                  <div class="form-group"><label>Deskripsi</label><textarea name="deskripsi" class="form-control" rows="2"></textarea></div>
+                  <div class="form-group"><label>Foto Kegiatan</label><input type="file" name="gambar" class="form-control-file" accept="image/*"></div>
+                  <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-save mr-1"></i>Simpan</button>
+                </form>
+              </div>
+              <div class="row">
+                <% if (kegiatan && kegiatan.length > 0) { %>
+                <% kegiatan.forEach(function(k) { %>
+                <div class="col-md-4 mb-3">
+                  <div class="card h-100">
+                    <% if (k.gambar) { %>
+                    <img src="/uploads/<%= k.gambar %>" class="card-img-top" style="height:160px;object-fit:cover">
+                    <% } %>
+                    <div class="card-body p-3">
+                      <h6 class="font-weight-bold mb-1"><%= k.judul %></h6>
+                      <div class="small text-muted mb-1">
+                        <% if(k.tanggal){ %><i class="fas fa-calendar mr-1"></i><%= new Date(k.tanggal).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}) %><% } %>
+                        <% if(k.lokasi){ %> · <i class="fas fa-map-marker-alt mr-1"></i><%= k.lokasi %><% } %>
+                      </div>
+                      <span class="badge badge-info"><%= k.kategori %></span>
+                      <% if(k.deskripsi){ %><p class="small text-muted mt-2 mb-2"><%= k.deskripsi.substring(0,80) %>...</p><% } %>
+                      <div class="mt-2">
+                        <button class="btn btn-sm btn-primary mr-1" onclick="editKegiatan(<%= k.id %>,'<%= k.judul %>',`<%= k.deskripsi||'' %>`, '<%= k.tanggal ? new Date(k.tanggal).toISOString().slice(0,10) : '' %>','<%= k.lokasi||'' %>','<%= k.kategori||'Umum' %>',<%= k.urutan||0 %>)"><i class="fas fa-edit"></i></button>
+                        <form method="POST" action="/admin/adiwiyata/kegiatan/<%= k.id %>/delete" style="display:inline" onsubmit="return confirm('Hapus kegiatan?')">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                          <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <% }) %>
+                <% } else { %>
+                <div class="col-12 text-center text-muted py-4">Belum ada kegiatan.</div>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ TAB VIDEO ═══ -->
+        <div id="tab-video" class="tab-pane <%= tab==='video'?'active':'' %>">
+          <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+              <h6 class="m-0 font-weight-bold text-primary">Video YouTube</h6>
+              <button class="btn btn-sm btn-primary" onclick="$('#formAddVideo').toggle()"><i class="fas fa-plus mr-1"></i>Tambah Video</button>
+            </div>
+            <div class="card-body">
+              <div id="formAddVideo" style="display:none" class="border rounded p-3 mb-3 bg-light">
+                <form method="POST" action="/admin/adiwiyata/video/add">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <div class="row">
+                    <div class="col-md-4"><div class="form-group"><label>Judul Video</label><input type="text" name="judul" class="form-control" required></div></div>
+                    <div class="col-md-5"><div class="form-group"><label>URL YouTube</label><input type="text" name="url_youtube" class="form-control" placeholder="https://youtube.com/watch?v=..." required></div></div>
+                    <div class="col-md-2"><div class="form-group"><label>Urutan</label><input type="number" name="urutan" class="form-control" value="0"></div></div>
+                  </div>
+                  <div class="form-group"><label>Deskripsi</label><textarea name="deskripsi" class="form-control" rows="2"></textarea></div>
+                  <button type="submit" class="btn btn-danger btn-sm"><i class="fab fa-youtube mr-1"></i>Tambah Video</button>
+                </form>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                  <thead class="thead-light"><tr><th>Judul</th><th>URL</th><th>Urutan</th><th>Status</th><th>Aksi</th></tr></thead>
+                  <tbody>
+                    <% if (video && video.length > 0) { %>
+                    <% video.forEach(function(v) { %>
+                    <tr>
+                      <td><strong><%= v.judul %></strong><% if(v.deskripsi){ %><br><small class="text-muted"><%= v.deskripsi.substring(0,60) %></small><% } %></td>
+                      <td><a href="<%= v.url_youtube %>" target="_blank" class="btn btn-xs btn-outline-danger" style="font-size:.75rem"><i class="fab fa-youtube mr-1"></i>Buka</a></td>
+                      <td><%= v.urutan %></td>
+                      <td><span class="badge badge-<%= v.aktif?'success':'secondary' %>"><%= v.aktif?'Aktif':'Nonaktif' %></span></td>
+                      <td>
+                        <button class="btn btn-sm btn-primary mr-1" onclick="editVideo(<%= v.id %>,'<%= v.judul %>','<%= v.url_youtube %>',`<%= v.deskripsi||'' %>`,<%= v.urutan %>,<%= v.aktif %>)"><i class="fas fa-edit"></i></button>
+                        <form method="POST" action="/admin/adiwiyata/video/<%= v.id %>/delete" style="display:inline" onsubmit="return confirm('Hapus video?')">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                          <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                        </form>
+                      </td>
+                    </tr>
+                    <% }) %>
+                    <% } else { %>
+                    <tr><td colspan="5" class="text-center text-muted">Belum ada video.</td></tr>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
 <!-- Modal Edit Pencapaian -->
 <div class="modal fade" id="modalEditPencapaian" tabindex="-1">
   <div class="modal-dialog">
@@ -339,6 +449,60 @@
 <script src="/assets/vendor/jquery/jquery.min.js"></script>
 <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 <script src="/assets/js/sb-admin-2.min.js"></script>
+
+<!-- Modal Edit Kegiatan -->
+<div class="modal fade" id="modalEditKegiatan" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Edit Kegiatan</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+      <div class="modal-body">
+        <form id="ek_form" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" id="ek_id">
+          <div class="row">
+            <div class="col-md-6"><div class="form-group"><label>Judul</label><input type="text" id="ek_judul" name="judul" class="form-control" required></div></div>
+            <div class="col-md-3"><div class="form-group"><label>Tanggal</label><input type="date" id="ek_tanggal" name="tanggal" class="form-control"></div></div>
+            <div class="col-md-3"><div class="form-group"><label>Urutan</label><input type="number" id="ek_urutan" name="urutan" class="form-control"></div></div>
+          </div>
+          <div class="row">
+            <div class="col-md-6"><div class="form-group"><label>Lokasi</label><input type="text" id="ek_lokasi" name="lokasi" class="form-control"></div></div>
+            <div class="col-md-6"><div class="form-group"><label>Kategori</label><input type="text" id="ek_kategori" name="kategori" class="form-control"></div></div>
+          </div>
+          <div class="form-group"><label>Deskripsi</label><textarea id="ek_deskripsi" name="deskripsi" class="form-control" rows="3"></textarea></div>
+          <div class="form-group"><label>Ganti Foto (opsional)</label><input type="file" name="gambar" class="form-control-file" accept="image/*"></div>
+          <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-save mr-1"></i>Simpan</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Edit Video -->
+<div class="modal fade" id="modalEditVideo" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Edit Video</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+      <div class="modal-body">
+        <form id="ev_form" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" id="ev_id">
+          <div class="form-group"><label>Judul</label><input type="text" id="ev_judul" name="judul" class="form-control" required></div>
+          <div class="form-group"><label>URL YouTube</label><input type="text" id="ev_url" name="url_youtube" class="form-control" required></div>
+          <div class="form-group"><label>Deskripsi</label><textarea id="ev_deskripsi" name="deskripsi" class="form-control" rows="2"></textarea></div>
+          <div class="row">
+            <div class="col-md-6"><div class="form-group"><label>Urutan</label><input type="number" id="ev_urutan" name="urutan" class="form-control"></div></div>
+            <div class="col-md-6"><div class="form-group"><label>Status</label>
+              <select id="ev_aktif" name="aktif" class="form-control">
+                <option value="1">Aktif</option><option value="0">Nonaktif</option>
+              </select>
+            </div></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-save mr-1"></i>Simpan</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
 <script>
 function switchTab(name) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -369,8 +533,29 @@ function editPencapaian(id, tahun, tingkat, deskripsi, icon) {
   $('#modalEditPencapaian').modal('show');
 }
 
-// Edit Program
-function editProgram(id, nama, deskripsi, icon, warna, urutan, aktif) {
+// Edit Kegiatan
+function editKegiatan(id, judul, deskripsi, tanggal, lokasi, kategori, urutan) {
+  document.getElementById('ek_id').value        = id;
+  document.getElementById('ek_judul').value     = judul;
+  document.getElementById('ek_deskripsi').value = deskripsi;
+  document.getElementById('ek_tanggal').value   = tanggal;
+  document.getElementById('ek_lokasi').value    = lokasi;
+  document.getElementById('ek_kategori').value  = kategori;
+  document.getElementById('ek_urutan').value    = urutan;
+  document.getElementById('ek_form').action     = '/admin/adiwiyata/kegiatan/' + id + '/edit';
+  $('#modalEditKegiatan').modal('show');
+}
+// Edit Video
+function editVideo(id, judul, url, deskripsi, urutan, aktif) {
+  document.getElementById('ev_id').value        = id;
+  document.getElementById('ev_judul').value     = judul;
+  document.getElementById('ev_url').value       = url;
+  document.getElementById('ev_deskripsi').value = deskripsi;
+  document.getElementById('ev_urutan').value    = urutan;
+  document.getElementById('ev_aktif').value     = aktif;
+  document.getElementById('ev_form').action     = '/admin/adiwiyata/video/' + id + '/edit';
+  $('#modalEditVideo').modal('show');
+}
   document.getElementById('epr_id').value       = id;
   document.getElementById('epr_nama').value     = nama;
   document.getElementById('epr_deskripsi').value = deskripsi;

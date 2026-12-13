@@ -915,10 +915,22 @@ exports.adiwiyataPage = async (req, res) => {
     const [program]    = await dbAdw.query('SELECT * FROM adiwiyata_program WHERE aktif=1 ORDER BY urutan ASC');
     const [galeri]     = await dbAdw.query('SELECT * FROM adiwiyata_galeri ORDER BY urutan ASC, created_at DESC LIMIT 24');
     const [dokumen]    = await dbAdw.query("SELECT * FROM adiwiyata_dokumen WHERE publik=1 ORDER BY created_at DESC");
+    const [kegiatan]   = await dbAdw.query('SELECT * FROM adiwiyata_kegiatan ORDER BY tanggal DESC, urutan ASC LIMIT 12');
+    const [video]      = await dbAdw.query('SELECT * FROM adiwiyata_video WHERE aktif=1 ORDER BY urutan ASC');
     const kategoriGaleri = [...new Set(galeri.map(g => g.kategori).filter(Boolean))];
+    const toEmbed = (url) => {
+      if (!url) return '';
+      if (url.includes('/embed/')) return url;
+      let id = '';
+      const m = url.match(/[?&]v=([^&]+)/); if (m) id = m[1];
+      if (!id) { const s = url.indexOf('youtu.be/'); if (s>=0) id = url.substring(s+9).split(/[?&/]/)[0]; }
+      return id ? `https://www.youtube.com/embed/${id}` : url;
+    };
+    const videoEmbed = video.map(v => ({ ...v, embed: toEmbed(v.url_youtube) }));
     res.render('frontend/adiwiyata', {
       title: 'Adiwiyata Nasional – SMKN 1 Kras',
-      settings, pencapaian, program, galeri, dokumen, kategoriGaleri
+      settings, pencapaian, program, galeri, dokumen,
+      kegiatan, video: videoEmbed, kategoriGaleri
     });
   } catch (err) {
     console.error('adiwiyataPage error:', err);

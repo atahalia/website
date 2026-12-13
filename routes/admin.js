@@ -533,5 +533,13 @@ router.post('/adiwiyata/galeri/upload',               isAuthenticated, csrfProte
 router.post('/adiwiyata/galeri/:id/delete',           isAuthenticated, csrfProtect, validateIdParam, adiwiyataController.galeriDelete);
 router.post('/adiwiyata/dokumen/upload',              isAuthenticated, csrfProtect, adiwiyataController.dokumenUpload);
 router.post('/adiwiyata/dokumen/:id/delete',          isAuthenticated, csrfProtect, validateIdParam, adiwiyataController.dokumenDelete);
+// Kegiatan
+router.post('/adiwiyata/kegiatan/add',                isAuthenticated, csrfProtect, uploadLimiter, adiwiyataController.kegiatanAdd);
+router.post('/adiwiyata/kegiatan/:id/edit',           isAuthenticated, csrfProtect, uploadLimiter, validateIdParam, adiwiyataController.kegiatanEdit);
+router.post('/adiwiyata/kegiatan/:id/delete',         isAuthenticated, csrfProtect, validateIdParam, adiwiyataController.kegiatanDelete);
+// Video
+router.post('/adiwiyata/video/add',                   isAuthenticated, csrfProtect, adiwiyataController.videoAdd);
+router.post('/adiwiyata/video/:id/edit',              isAuthenticated, csrfProtect, validateIdParam, adiwiyataController.videoEdit);
+router.post('/adiwiyata/video/:id/delete',            isAuthenticated, csrfProtect, validateIdParam, adiwiyataController.videoDelete);
 
 module.exports = router;

@@ -4,6 +4,18 @@
  */
 
 const db = require('../config/database');
+
+// Helper konversi URL YouTube → embed
+function toEmbed(url) {
+  if (!url) return '';
+  if (url.includes('youtube.com/embed/')) return url;
+  let id = '';
+  const shortIdx = url.indexOf('youtu.be/');
+  if (shortIdx >= 0) { const a = url.substring(shortIdx+9); id = a.split(/[?&]/)[0]; }
+  if (!id) { const m = url.match(/[?&]v=([^&]+)/); if (m) id = m[1]; }
+  if (!id) { const s = url.indexOf('shorts/'); if (s>=0) id = url.substring(s+7).split(/[?&/]/)[0]; }
+  return id ? `https://www.youtube.com/embed/${id}` : url;
+}
 const { createUpload } = require('../middleware/uploadSecurity');
 const compressImage = require('../middleware/compressImage');
 const path = require('path');
@@ -34,13 +46,16 @@ exports.publicPage = async (req, res) => {
     const [program]    = await db.query('SELECT * FROM adiwiyata_program WHERE aktif=1 ORDER BY urutan ASC');
     const [galeri]     = await db.query('SELECT * FROM adiwiyata_galeri ORDER BY urutan ASC, created_at DESC LIMIT 24');
     const [dokumen]    = await db.query("SELECT * FROM adiwiyata_dokumen WHERE publik=1 ORDER BY created_at DESC");
+    const [kegiatan]   = await db.query('SELECT * FROM adiwiyata_kegiatan ORDER BY tanggal DESC, urutan ASC LIMIT 12');
+    const [video]      = await db.query('SELECT * FROM adiwiyata_video WHERE aktif=1 ORDER BY urutan ASC');
 
-    // Ambil kategori galeri unik
     const kategoriGaleri = [...new Set(galeri.map(g => g.kategori).filter(Boolean))];
+    const videoEmbed = video.map(v => ({ ...v, embed: toEmbed(v.url_youtube) }));
 
     res.render('frontend/adiwiyata', {
       title: 'Adiwiyata Nasional – SMKN 1 Kras',
-      settings, pencapaian, program, galeri, dokumen, kategoriGaleri
+      settings, pencapaian, program, galeri, dokumen,
+      kegiatan, video: videoEmbed, kategoriGaleri
     });
   } catch (err) {
     console.error('adiwiyata publicPage error:', err);
@@ -56,10 +71,12 @@ exports.adminIndex = async (req, res) => {
     const [program]    = await db.query('SELECT * FROM adiwiyata_program ORDER BY urutan ASC');
     const [galeri]     = await db.query('SELECT * FROM adiwiyata_galeri ORDER BY urutan ASC, created_at DESC');
     const [dokumen]    = await db.query('SELECT * FROM adiwiyata_dokumen ORDER BY created_at DESC');
+    const [kegiatan]   = await db.query('SELECT * FROM adiwiyata_kegiatan ORDER BY tanggal DESC, urutan ASC');
+    const [video]      = await db.query('SELECT * FROM adiwiyata_video ORDER BY urutan ASC');
     res.render('admin/adiwiyata/index', {
       title: 'Kelola Adiwiyata',
       user: req.session,
-      settings, pencapaian, program, galeri, dokumen,
+      settings, pencapaian, program, galeri, dokumen, kegiatan, video,
       csrfToken: req.session.csrfToken,
       success: req.query.success,
       error: req.query.error,
@@ -202,5 +219,88 @@ exports.dokumenDelete = async (req, res) => {
     }
     await db.query('DELETE FROM adiwiyata_dokumen WHERE id=?', [req.params.id]);
     res.redirect('/admin/adiwiyata?tab=dokumen&success=1');
+  } catch (err) { console.error(err); res.status(500).send('Terjadi kesalahan'); }
+};
+
+// ── ADMIN: KEGIATAN ───────────────────────────────────────────────────────────
+const uploadKegiatan = createUpload('adiwiyata-kegiatan').single('gambar');
+
+exports.kegiatanAdd = (req, res) => {
+  uploadKegiatan(req, res, async (err) => {
+    if (err) return res.redirect('/admin/adiwiyata?tab=kegiatan&error=' + encodeURIComponent(err.message));
+    await compressImage(req, res, () => {});
+    try {
+      const { judul, deskripsi, tanggal, lokasi, kategori, urutan } = req.body;
+      const gambar = req.file ? req.file.filename : null;
+      await db.query(
+        'INSERT INTO adiwiyata_kegiatan (judul,deskripsi,tanggal,lokasi,kategori,gambar,urutan) VALUES (?,?,?,?,?,?,?)',
+        [judul, deskripsi||'', tanggal||null, lokasi||'', kategori||'Umum', gambar, urutan||0]
+      );
+      res.redirect('/admin/adiwiyata?tab=kegiatan&success=1');
+    } catch (e) { console.error(e); res.status(500).send('Terjadi kesalahan'); }
+  });
+};
+
+exports.kegiatanEdit = (req, res) => {
+  uploadKegiatan(req, res, async (err) => {
+    if (err) return res.redirect('/admin/adiwiyata?tab=kegiatan&error=' + encodeURIComponent(err.message));
+    await compressImage(req, res, () => {});
+    try {
+      const { judul, deskripsi, tanggal, lokasi, kategori, urutan } = req.body;
+      if (req.file) {
+        await db.query(
+          'UPDATE adiwiyata_kegiatan SET judul=?,deskripsi=?,tanggal=?,lokasi=?,kategori=?,gambar=?,urutan=? WHERE id=?',
+          [judul, deskripsi||'', tanggal||null, lokasi||'', kategori||'Umum', req.file.filename, urutan||0, req.params.id]
+        );
+      } else {
+        await db.query(
+          'UPDATE adiwiyata_kegiatan SET judul=?,deskripsi=?,tanggal=?,lokasi=?,kategori=?,urutan=? WHERE id=?',
+          [judul, deskripsi||'', tanggal||null, lokasi||'', kategori||'Umum', urutan||0, req.params.id]
+        );
+      }
+      res.redirect('/admin/adiwiyata?tab=kegiatan&success=1');
+    } catch (e) { console.error(e); res.status(500).send('Terjadi kesalahan'); }
+  });
+};
+
+exports.kegiatanDelete = async (req, res) => {
+  try {
+    const [rows] = await db.query('SELECT gambar FROM adiwiyata_kegiatan WHERE id=?', [req.params.id]);
+    if (rows.length && rows[0].gambar) {
+      const fp = path.join('./uploads', rows[0].gambar);
+      if (fs.existsSync(fp)) fs.unlinkSync(fp);
+    }
+    await db.query('DELETE FROM adiwiyata_kegiatan WHERE id=?', [req.params.id]);
+    res.redirect('/admin/adiwiyata?tab=kegiatan&success=1');
+  } catch (err) { console.error(err); res.status(500).send('Terjadi kesalahan'); }
+};
+
+// ── ADMIN: VIDEO ──────────────────────────────────────────────────────────────
+exports.videoAdd = async (req, res) => {
+  try {
+    const { judul, url_youtube, deskripsi, urutan } = req.body;
+    await db.query(
+      'INSERT INTO adiwiyata_video (judul,url_youtube,deskripsi,urutan) VALUES (?,?,?,?)',
+      [judul, url_youtube.trim(), deskripsi||'', urutan||0]
+    );
+    res.redirect('/admin/adiwiyata?tab=video&success=1');
+  } catch (err) { console.error(err); res.status(500).send('Terjadi kesalahan'); }
+};
+
+exports.videoEdit = async (req, res) => {
+  try {
+    const { judul, url_youtube, deskripsi, urutan, aktif } = req.body;
+    await db.query(
+      'UPDATE adiwiyata_video SET judul=?,url_youtube=?,deskripsi=?,urutan=?,aktif=? WHERE id=?',
+      [judul, url_youtube.trim(), deskripsi||'', urutan||0, aktif==='1'?1:0, req.params.id]
+    );
+    res.redirect('/admin/adiwiyata?tab=video&success=1');
+  } catch (err) { console.error(err); res.status(500).send('Terjadi kesalahan'); }
+};
+
+exports.videoDelete = async (req, res) => {
+  try {
+    await db.query('DELETE FROM adiwiyata_video WHERE id=?', [req.params.id]);
+    res.redirect('/admin/adiwiyata?tab=video&success=1');
   } catch (err) { console.error(err); res.status(500).send('Terjadi kesalahan'); }
 };

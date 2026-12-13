@@ -415,6 +415,106 @@
 </section>
 <% } %>
 
+<!-- ═══ KEGIATAN ════════════════════════════════════════════════════════ -->
+<% if (kegiatan && kegiatan.length > 0) { %>
+<section class="adw-section" id="kegiatan">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="adw-label justify-content-center"><i class="fas fa-calendar-check"></i> Aktivitas</div>
+      <h2 class="adw-title">Kegiatan Lingkungan</h2>
+      <p class="adw-sub mx-auto mt-2">Berbagai kegiatan nyata yang kami laksanakan dalam mewujudkan sekolah adiwiyata.</p>
+    </div>
+    <div class="row g-4">
+      <% kegiatan.forEach(function(k) { %>
+      <div class="col-md-6 col-lg-4">
+        <div style="background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.07);height:100%;transition:transform .2s,box-shadow .2s" onmouseover="this.style.transform='translateY(-6px)';this.style.boxShadow='0 12px 32px rgba(0,0,0,.12)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 20px rgba(0,0,0,.07)'">
+          <% if (k.gambar) { %>
+          <div style="aspect-ratio:16/9;overflow:hidden;cursor:zoom-in" onclick="zoomAdw(this)">
+            <img src="/uploads/<%= k.gambar %>" alt="<%= k.judul %>" style="width:100%;height:100%;object-fit:cover;transition:transform .3s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform=''">
+          </div>
+          <% } else { %>
+          <div style="aspect-ratio:16/9;background:linear-gradient(135deg,var(--green-2),var(--green-3));display:flex;align-items:center;justify-content:center">
+            <i class="fas fa-leaf" style="font-size:3rem;color:rgba(255,255,255,.3)"></i>
+          </div>
+          <% } %>
+          <div style="padding:20px">
+            <% if(k.kategori){ %><span style="background:var(--green-mid);color:var(--green-4);font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:20px"><%= k.kategori %></span><% } %>
+            <h5 style="font-weight:800;font-size:.95rem;color:#0f172a;margin:10px 0 6px"><%= k.judul %></h5>
+            <% if(k.tanggal||k.lokasi){ %>
+            <div style="font-size:.78rem;color:#94a3b8;margin-bottom:8px">
+              <% if(k.tanggal){ %><i class="fas fa-calendar me-1"></i><%= new Date(k.tanggal).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}) %><% } %>
+              <% if(k.lokasi){ %> &nbsp;·&nbsp; <i class="fas fa-map-marker-alt me-1"></i><%= k.lokasi %><% } %>
+            </div>
+            <% } %>
+            <% if(k.deskripsi){ %><p style="font-size:.85rem;color:#64748b;line-height:1.6;margin:0"><%= k.deskripsi %></p><% } %>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- ═══ VIDEO ════════════════════════════════════════════════════════════ -->
+<% if (video && video.length > 0) { %>
+<section class="adw-section adw-section-alt" id="video">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="adw-label justify-content-center"><i class="fab fa-youtube"></i> Dokumentasi Video</div>
+      <h2 class="adw-title">Video Kegiatan Adiwiyata</h2>
+      <p class="adw-sub mx-auto mt-2">Saksikan langsung kegiatan program Adiwiyata SMKN 1 Kras.</p>
+    </div>
+    <% if (video.length === 1) { %>
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div style="border-radius:20px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.12)">
+          <div style="position:relative;padding-bottom:56.25%;height:0">
+            <iframe src="<%= video[0].embed %>?rel=0" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe>
+          </div>
+        </div>
+        <% if(video[0].judul){ %><h5 style="font-weight:800;margin-top:16px;color:#0f172a"><%= video[0].judul %></h5><% } %>
+        <% if(video[0].deskripsi){ %><p style="color:#64748b"><%= video[0].deskripsi %></p><% } %>
+      </div>
+    </div>
+    <% } else { %>
+    <!-- Video utama (pertama) -->
+    <div class="row justify-content-center mb-4">
+      <div class="col-lg-8">
+        <div style="border-radius:20px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.12)" id="mainVideoWrap">
+          <div style="position:relative;padding-bottom:56.25%;height:0">
+            <iframe id="mainVideoFrame" src="<%= video[0].embed %>?rel=0" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe>
+          </div>
+        </div>
+        <h5 id="mainVideoTitle" style="font-weight:800;margin-top:16px;color:#0f172a"><%= video[0].judul %></h5>
+        <p id="mainVideoDesc" style="color:#64748b"><%= video[0].deskripsi||'' %></p>
+      </div>
+    </div>
+    <!-- Playlist video lainnya -->
+    <div class="row g-3 justify-content-center">
+      <% video.forEach(function(v, i) { %>
+      <div class="col-md-4 col-lg-3">
+        <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.07);cursor:pointer;transition:transform .2s,box-shadow .2s;border:2px solid <%= i===0?'var(--green-5)':'transparent' %>" class="video-thumb" data-embed="<%= v.embed %>?rel=0" data-judul="<%= v.judul %>" data-desc="<%= v.deskripsi||'' %>" onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(0,0,0,.12)'" onmouseout="this.style.transform='';this.style.boxShadow='0 2px 12px rgba(0,0,0,.07)'" onclick="playVideo(this)">
+          <div style="position:relative;aspect-ratio:16/9;background:#0f172a;overflow:hidden">
+            <img src="https://img.youtube.com/vi/<%= v.embed.split('/embed/')[1]?.split('?')[0] %>/mqdefault.jpg" style="width:100%;height:100%;object-fit:cover;opacity:.8" loading="lazy">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+              <div style="width:40px;height:40px;background:rgba(255,0,0,.85);border-radius:50%;display:flex;align-items:center;justify-content:center">
+                <i class="fas fa-play" style="color:#fff;font-size:.8rem;margin-left:3px"></i>
+              </div>
+            </div>
+          </div>
+          <div style="padding:12px">
+            <div style="font-size:.82rem;font-weight:700;color:#0f172a;line-height:1.3"><%= v.judul %></div>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+</section>
+<% } %>
+
 <!-- Lightbox -->
 <div id="adw-lightbox" onclick="closeAdwLightbox()">
   <span id="adw-lightbox-close" onclick="closeAdwLightbox()">&times;</span>
@@ -452,6 +552,22 @@ document.querySelectorAll('.adw-filter-btn').forEach(function(btn) {
     });
   });
 });
+
+// Player video playlist
+function playVideo(el) {
+  var embed = el.dataset.embed;
+  var judul = el.dataset.judul;
+  var desc  = el.dataset.desc;
+  var frame = document.getElementById('mainVideoFrame');
+  var title = document.getElementById('mainVideoTitle');
+  var descEl = document.getElementById('mainVideoDesc');
+  if (frame) frame.src = embed;
+  if (title) title.textContent = judul;
+  if (descEl) descEl.textContent = desc;
+  document.querySelectorAll('.video-thumb').forEach(function(t) { t.style.borderColor = 'transparent'; });
+  el.style.borderColor = '#16a34a';
+  el.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
 
 // Smooth scroll
 document.querySelectorAll('a[href^="#"]').forEach(function(a) {

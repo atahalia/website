@@ -175,7 +175,14 @@
 <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 <script src="/assets/js/sb-admin-2.min.js"></script>
 <script>
-var hariTabs = <%= JSON.stringify(hariTabs) %>;
+var hariTabs = [
+  {key:'1_biasa',  label:'Senin (Biasa)'},
+  {key:'1_upacara',label:'Senin (Upacara)'},
+  {key:'2',        label:'Selasa'},
+  {key:'3',        label:'Rabu'},
+  {key:'4',        label:'Kamis'},
+  {key:'5',        label:'Jumat'}
+];
 
 function switchHari(key) {
   document.querySelectorAll('.hari-tab').forEach(b => b.classList.remove('active'));

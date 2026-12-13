@@ -560,6 +560,9 @@ function editVideo(id, judul, url, deskripsi, urutan, aktif) {
   document.getElementById('ev_form').action     = '/admin/adiwiyata/video/' + id + '/edit';
   $('#modalEditVideo').modal('show');
 }
+
+// Edit Program
+function editProgram(id, nama, deskripsi, icon, warna, urutan, aktif) {
   document.getElementById('epr_id').value       = id;
   document.getElementById('epr_nama').value     = nama;
   document.getElementById('epr_deskripsi').value = deskripsi;

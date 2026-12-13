@@ -46,9 +46,21 @@
         </a>
     </li>
     <li class="nav-item">
-        <a class="nav-link" href="/admin/adiwiyata">
-            <i class="fas fa-fw fa-leaf" style="color:#22c55e"></i><span>Adiwiyata</span>
+        <a class="nav-link collapsed" href="#collapseProgram" data-toggle="collapse"
+           aria-expanded="false" aria-controls="collapseProgram">
+            <i class="fas fa-fw fa-star" style="color:#f59e0b"></i>
+            <span>Program Sekolah</span>
         </a>
+        <div id="collapseProgram" class="collapse" aria-labelledby="headingProgram" data-parent="#accordionSidebar">
+            <div class="bg-white py-2 collapse-inner rounded">
+                <a class="collapse-item" href="/admin/move">
+                    <i class="fas fa-hands-helping fa-fw mr-2 text-primary"></i>Program MOVE
+                </a>
+                <a class="collapse-item" href="/admin/adiwiyata">
+                    <i class="fas fa-leaf fa-fw mr-2 text-success"></i>Adiwiyata
+                </a>
+            </div>
+        </div>
     </li>
     <li class="nav-item">
         <a class="nav-link" href="/admin/kontak">
@@ -59,10 +71,6 @@
 
     <!-- Ekstrakurikuler (accordion) -->
     <li class="nav-item">
-        <a class="nav-link" href="/admin/move">
-            <i class="fas fa-fw fa-hands-helping"></i><span>Program MOVE</span>
-        </a>
-    </li>
     <hr class="sidebar-divider">
 
     <!-- Ekstrakurikuler -->

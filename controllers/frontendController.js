@@ -1003,9 +1003,9 @@ exports.siswaPage = async (req, res) => {
     const [statsTingkat] = await dbSiswa.query(`
       SELECT
         CASE
-          WHEN kelas LIKE 'X %' OR kelas='X' THEN 'X'
-          WHEN kelas LIKE 'XI %' OR kelas='XI' THEN 'XI'
           WHEN kelas LIKE 'XII %' OR kelas='XII' THEN 'XII'
+          WHEN kelas LIKE 'XI %'  OR kelas='XI'  THEN 'XI'
+          WHEN kelas LIKE 'X %'   OR kelas='X'   THEN 'X'
           ELSE 'Lainnya'
         END as tingkat,
         COUNT(*) as total,

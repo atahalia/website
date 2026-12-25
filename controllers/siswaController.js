@@ -82,9 +82,9 @@ exports.index = async (req, res) => {
       SELECT * FROM siswa 
       ORDER BY
         CASE
-          WHEN kelas LIKE 'X %'   OR kelas = 'X'   THEN 1
-          WHEN kelas LIKE 'XI %'  OR kelas = 'XI'  THEN 2
           WHEN kelas LIKE 'XII %' OR kelas = 'XII' THEN 3
+          WHEN kelas LIKE 'XI %'  OR kelas = 'XI'  THEN 2
+          WHEN kelas LIKE 'X %'   OR kelas = 'X'   THEN 1
           ELSE 4
         END,
         kelas,

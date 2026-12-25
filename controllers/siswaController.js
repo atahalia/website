@@ -64,10 +64,21 @@ exports.syncSiswaFromSDMS = async (req, res) => {
       page++;
     }
 
+    // Hapus siswa yang sudah tidak ada di SDMS (tidak aktif lagi)
+    let deleted = 0;
+    if (allNisList.length > 0) {
+      const placeholders = allNisList.map(() => '?').join(',');
+      const [delResult] = await db.query(
+        `DELETE FROM siswa WHERE nis NOT IN (${placeholders})`,
+        allNisList
+      );
+      deleted = delResult.affectedRows;
+    }
+
     res.json({
       success: true,
       message: `Sinkronisasi SDMS selesai`,
-      stats: { inserted, updated, errors, total: inserted + updated }
+      stats: { inserted, updated, deleted, errors, total: inserted + updated }
     });
   } catch (error) {
     console.error('syncSiswaFromSDMS error:', error);

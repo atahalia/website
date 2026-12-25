@@ -567,6 +567,7 @@ function syncDariSDMS() {
       alert('✅ Sync SDMS selesai!\n' +
         'Baru: ' + (data.stats.inserted||0) + ' siswa\n' +
         'Update: ' + (data.stats.updated||0) + ' siswa\n' +
+        'Dihapus: ' + (data.stats.deleted||0) + ' siswa lama\n' +
         'Error: ' + (data.stats.errors||0));
       location.reload();
     } else {

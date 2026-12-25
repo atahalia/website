@@ -682,7 +682,10 @@ exports.moveIndex = async (req, res) => {
       // Unescape HTML entities untuk field yang perlu render HTML
       let val = r.setting_value;
       if (['move_hero_deskripsi','move_tentang_p1','move_tentang_p2'].includes(r.setting_key)) {
-        val = val ? val.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"') : val;
+        val = val ? val
+          .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"')
+          .replace(/\r\n/g,'<br>').replace(/\n/g,'<br>')
+          : val;
       }
       tentang[r.setting_key] = val;
     });

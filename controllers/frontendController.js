@@ -678,7 +678,14 @@ exports.moveIndex = async (req, res) => {
 
     // Susun settings ke object
     const tentang = {};
-    rows.forEach(r => { tentang[r.setting_key] = r.setting_value; });
+    rows.forEach(r => {
+      // Unescape HTML entities untuk field yang perlu render HTML
+      let val = r.setting_value;
+      if (['move_hero_deskripsi','move_tentang_p1','move_tentang_p2'].includes(r.setting_key)) {
+        val = val ? val.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"') : val;
+      }
+      tentang[r.setting_key] = val;
+    });
 
     // Gambar pembahasan MOVE (4 tab)
     tentang.pb_imgs = {

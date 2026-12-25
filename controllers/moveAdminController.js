@@ -394,6 +394,8 @@ exports.pengelolaDelete = async (req, res) => {
 // ── TENTANG MOVE ──────────────────────────────────────────────────────────────
 
 const MOVE_TENTANG_KEYS = [
+  'move_hero_tagline', 'move_hero_deskripsi', 'move_hero_tombol',
+  'move_logo',
   'move_tentang_p1', 'move_tentang_p2',
   'move_visi', 'move_misi',
   'move_step1_judul', 'move_step1_desc',
@@ -441,6 +443,29 @@ exports.tentangSave = async (req, res) => {
     console.error(err);
     res.status(500).send('Terjadi kesalahan');
   }
+};
+
+// ── UPLOAD LOGO MOVE ──────────────────────────────────────────────────────────
+const uploadLogoMove = createUpload('move-logo').single('logo_move');
+
+exports.uploadLogoMove = (req, res) => {
+  uploadLogoMove(req, res, async (err) => {
+    if (err) return res.redirect('/admin/move/tentang?error=' + encodeURIComponent(err.message) + '#tab-hero');
+    await compressImage(req, res, () => {});
+    try {
+      if (!req.file) return res.redirect('/admin/move/tentang?error=Tidak+ada+file#tab-hero');
+      const filename = req.file.filename;
+      await db.query(
+        'INSERT INTO website_settings (setting_key, setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=?',
+        ['move_logo', filename, filename]
+      );
+      cache.delByPrefix('move_');
+      res.redirect('/admin/move/tentang?success=1#tab-hero');
+    } catch (e) {
+      console.error('uploadLogoMove error:', e);
+      res.status(500).send('Terjadi kesalahan');
+    }
+  });
 };
 
 // ── UPLOAD GAMBAR PEMBAHASAN ──────────────────────────────────────────────────

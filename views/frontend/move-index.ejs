@@ -60,15 +60,14 @@
 <!-- ═══ HERO ═══════════════════════════════════════════════════════ -->
 <section class="hero-index">
   <div class="container hero-content">
-    <img src="/assets/img/logo-move.png" alt="Logo MOVE" style="width:120px;height:120px;object-fit:contain;margin-bottom:12px;filter:drop-shadow(0 4px 16px rgba(245,158,11,.4))">
+    <img src="/uploads/<%= tentang.move_logo || '' %>" alt="Logo MOVE" style="width:120px;height:120px;object-fit:contain;margin-bottom:12px;filter:drop-shadow(0 4px 16px rgba(245,158,11,.4))<% if(!tentang.move_logo){ %>;display:none<% } %>">
     <div class="move-logo">M<span>O</span>VE</div>
-    <div style="font-size:1rem;opacity:.7;margin-top:4px;letter-spacing:3px;text-transform:uppercase">Melayani Komunitas Via Edukasi</div>
+    <div style="font-size:1rem;opacity:.7;margin-top:4px;letter-spacing:3px;text-transform:uppercase"><%= tentang.move_hero_tagline || 'Melayani Komunitas Via Edukasi' %></div>
     <p style="font-size:1.1rem;opacity:.85;margin:16px 0 32px;max-width:540px;margin-left:auto;margin-right:auto">
-      Program <strong style="color:#f59e0b">pengabdian masyarakat gratis</strong> dari siswa-siswi SMKN 1 Kras.<br>
-      4 Jurusan &middot; 1 Tujuan &middot; Semua Gratis untuk Komunitas.
+      <%- tentang.move_hero_deskripsi || 'Program <strong style="color:#f59e0b">pengabdian masyarakat gratis</strong> dari siswa-siswi SMKN 1 Kras.<br>4 Jurusan &middot; 1 Tujuan &middot; Semua Gratis untuk Komunitas.' %>
     </p>
     <a href="#jurusan" style="display:inline-flex;align-items:center;gap:10px;background:#f59e0b;color:#1e293b;padding:14px 36px;border-radius:40px;font-weight:700;font-size:1rem;text-decoration:none">
-      <i class="fas fa-hands-helping"></i> Pilih Jurusan &amp; Daftar Gratis
+      <i class="fas fa-hands-helping"></i> <%= tentang.move_hero_tombol || 'Pilih Jurusan & Daftar Gratis' %>
     </a>
     <div class="hero-stats">
       <div class="hidx-stat"><div class="num"><%= allJurusan.length %></div><div class="lbl">Jurusan Aktif</div></div>

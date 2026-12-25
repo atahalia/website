@@ -443,7 +443,7 @@ router.get('/move', isAuthenticated, moveAdminController.index);
 router.get('/move/tentang',  isAuthenticated, moveAdminController.tentangPage);
 router.post('/move/tentang', isAuthenticated, csrfProtect, moveAdminController.tentangSave);
 // Upload logo MOVE
-router.post('/move/tentang/logo-upload', isAuthenticated, csrfProtect, uploadLimiter, moveAdminController.uploadLogoMove);
+router.post('/move/tentang/logo-upload', isAuthenticated, uploadLimiter, moveAdminController.uploadLogoMove);
 // Upload gambar pembahasan MOVE
 router.post('/move/tentang/pembahasan-upload', isAuthenticated, csrfProtect, uploadLimiter, moveAdminController.pembahsanUpload);
 router.post('/move/tentang/pembahasan-delete', isAuthenticated, csrfProtect, moveAdminController.pembahsanDeleteImg);

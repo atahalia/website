@@ -444,6 +444,8 @@ router.get('/move/tentang',  isAuthenticated, moveAdminController.tentangPage);
 router.post('/move/tentang', isAuthenticated, csrfProtect, moveAdminController.tentangSave);
 // Upload logo MOVE
 router.post('/move/tentang/logo-upload', isAuthenticated, uploadLimiter, moveAdminController.uploadLogoMove);
+// Save hero teks
+router.post('/move/tentang/hero-save',   isAuthenticated, csrfProtect, moveAdminController.heroSave);
 // Upload gambar pembahasan MOVE
 router.post('/move/tentang/pembahasan-upload', isAuthenticated, csrfProtect, uploadLimiter, moveAdminController.pembahsanUpload);
 router.post('/move/tentang/pembahasan-delete', isAuthenticated, csrfProtect, moveAdminController.pembahsanDeleteImg);

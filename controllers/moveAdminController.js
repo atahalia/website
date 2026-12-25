@@ -445,6 +445,21 @@ exports.tentangSave = async (req, res) => {
   }
 };
 
+exports.heroSave = async (req, res) => {
+  try {
+    const keys = ['move_hero_tagline', 'move_hero_deskripsi', 'move_hero_tombol'];
+    for (const key of keys) {
+      const val = req.body[key] !== undefined ? req.body[key] : '';
+      await db.query(
+        'INSERT INTO website_settings (setting_key, setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=?',
+        [key, val, val]
+      );
+    }
+    cache.delByPrefix('move_');
+    res.redirect('/admin/move/tentang?success=1#tab-hero');
+  } catch (err) { console.error(err); res.status(500).send('Terjadi kesalahan'); }
+};
+
 // ── UPLOAD LOGO MOVE ──────────────────────────────────────────────────────────
 const uploadLogoMove = createUpload('move-logo').single('logo_move');
 

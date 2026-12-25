@@ -57,6 +57,47 @@
           <button type="button" class="tab-btn active" data-tab="hero">🏠 Hero & Logo</button>
           <button type="button" class="tab-btn" data-tab="deskripsi">📝 Deskripsi</button>
           <button type="button" class="tab-btn" data-tab="visi">🎯 Visi</button>
+
+        <!-- ═══ TAB HERO (di luar form utama) ═══ -->
+        <div class="card shadow-sm mb-4 tab-pane active" id="tab-hero" style="border-radius:0 8px 8px 8px">
+          <div class="card-body">
+            <h6 class="font-weight-bold text-primary mb-3"><i class="fas fa-image mr-2"></i>Upload Logo MOVE</h6>
+            <% if (settings.move_logo) { %>
+            <div class="mb-3">
+              <img src="/uploads/<%= settings.move_logo %>" alt="Logo MOVE" style="max-height:120px;object-fit:contain;background:#f8f9fc;padding:10px;border-radius:8px;border:1px solid #e3e6f0">
+              <div class="mt-1 small text-muted">Logo saat ini</div>
+            </div>
+            <% } %>
+            <form action="/admin/move/tentang/logo-upload" method="POST" enctype="multipart/form-data">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="form-group">
+                <label class="font-weight-bold" style="font-size:.85rem">Pilih File Logo Baru</label>
+                <input type="file" name="logo_move" class="form-control-file" accept="image/*" required>
+                <small class="text-muted">PNG transparan direkomendasikan.</small>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-upload mr-1"></i>Upload Logo</button>
+            </form>
+            <hr>
+            <h6 class="font-weight-bold text-primary mb-3"><i class="fas fa-edit mr-2"></i>Teks Hero</h6>
+            <form action="/admin/move/tentang/hero-save" method="POST">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="form-group">
+                <label class="font-weight-bold" style="font-size:.85rem">Tagline</label>
+                <input type="text" name="move_hero_tagline" class="form-control" value="<%= settings.move_hero_tagline || 'Melayani Komunitas Via Edukasi' %>">
+              </div>
+              <div class="form-group">
+                <label class="font-weight-bold" style="font-size:.85rem">Deskripsi Hero</label>
+                <textarea name="move_hero_deskripsi" class="form-control" rows="3"><%= settings.move_hero_deskripsi || '' %></textarea>
+                <small class="text-muted">Gunakan <code>&lt;strong style="color:#f59e0b"&gt;...&lt;/strong&gt;</code> untuk teks oranye.</small>
+              </div>
+              <div class="form-group">
+                <label class="font-weight-bold" style="font-size:.85rem">Teks Tombol</label>
+                <input type="text" name="move_hero_tombol" class="form-control" value="<%= settings.move_hero_tombol || 'Pilih Jurusan & Daftar Gratis' %>">
+              </div>
+              <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-save mr-1"></i>Simpan Teks Hero</button>
+            </form>
+          </div>
+        </div>
           <button type="button" class="tab-btn" data-tab="misi">🚀 Misi</button>
           <button type="button" class="tab-btn" data-tab="langkah">⚙️ Cara Kerja</button>
           <button type="button" class="tab-btn" data-tab="pembahasan">🖼️ Gambar Pembahasan</button>
@@ -71,9 +112,6 @@
           <div class="row">
             <!-- Kolom kiri: tab konten -->
             <div class="col-lg-7">
-
-              <!-- Tab: Hero & Logo -->
-              <div class="card shadow-sm mb-4 tab-pane active" id="tab-hero" style="border-radius:0 8px 8px 8px">
                 <div class="card-body">
                   <h6 class="font-weight-bold text-primary mb-3"><i class="fas fa-image mr-2"></i>Logo MOVE</h6>
                   <% if (settings.move_logo) { %>
@@ -120,8 +158,6 @@
                     <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i>Simpan Teks Hero</button>
                   </form>
                 </div>
-              </div>
-
               <!-- Tab: Deskripsi -->
               <div class="card shadow-sm mb-4 tab-pane" id="tab-deskripsi" style="border-radius:0 8px 8px 8px">
                 <div class="card-body">

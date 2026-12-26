@@ -1240,11 +1240,22 @@
         <!-- ── Hanya 1 video: tampil penuh ── -->
         <div style="max-width:860px;margin:0 auto">
           <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.13)">
-            <iframe src="<%= allMoveVideos[0].embedUrl %>"
+            <iframe src="<%= allMoveVideos[0].embedUrl %>?rel=0"
               title="<%= allMoveVideos[0].judul %>"
               style="position:absolute;top:0;left:0;width:100%;height:100%;border:0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen loading="lazy"></iframe>
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen loading="lazy"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"></iframe>
+            <!-- Fallback jika embed diblokir -->
+            <a href="https://www.youtube.com/watch?v=<%= allMoveVideos[0].videoId %>" target="_blank" rel="noopener"
+               style="display:none;position:absolute;top:0;left:0;width:100%;height:100%;background:#000;align-items:center;justify-content:center;flex-direction:column;text-decoration:none">
+              <img src="<%= allMoveVideos[0].thumbUrl %>" style="width:100%;height:100%;object-fit:cover;opacity:.7">
+              <div style="position:absolute;background:rgba(255,0,0,.85);border-radius:50%;width:60px;height:60px;display:flex;align-items:center;justify-content:center">
+                <i class="fas fa-play" style="color:#fff;font-size:1.3rem;margin-left:4px"></i>
+              </div>
+              <div style="position:absolute;bottom:16px;color:#fff;font-size:.85rem;font-weight:600;background:rgba(0,0,0,.5);padding:4px 12px;border-radius:20px">Tonton di YouTube</div>
+            </a>
           </div>
           <% if (allMoveVideos[0].judul) { %>
             <p style="text-align:center;margin-top:14px;font-weight:600;color:#1e3a5f;font-size:.95rem"><%= allMoveVideos[0].judul %></p>
@@ -1259,9 +1270,10 @@
           <div class="mv-main">
             <div class="mv-player" id="mvPlayer">
               <iframe id="mvMainIframe"
-                src="<%= allMoveVideos[0].embedUrl %>"
+                src="<%= allMoveVideos[0].embedUrl %>?rel=0"
                 title="<%= allMoveVideos[0].judul %>"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
                 allowfullscreen loading="lazy"></iframe>
             </div>
             <div class="mv-info" id="mvInfo">

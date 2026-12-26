@@ -346,10 +346,10 @@
 
     <!-- Info hasil -->
     <div class="hasil-info">
-      Menampilkan <strong><%= siswa.length %></strong> siswa
+      Menampilkan <strong><%= (page-1)*perPage+1 %>–<%= Math.min(page*perPage, totalSiswa) %></strong> dari <strong><%= totalSiswa %></strong> siswa
       <% if (filterKelas) { %> · Kelas <strong><%= filterKelas %></strong><% } %>
       <% if (filterJurusan) { %> · Jurusan <strong><%= filterJurusan %></strong><% } %>
-      <% if (filterCari) { %> · Kata kunci "<strong><%= filterCari %></strong>"<% } %>
+      <% if (filterCari) { %> · "<strong><%= filterCari %></strong>"<% } %>
     </div>
 
     <!-- Tabel -->
@@ -397,6 +397,39 @@
       </div>
       <% } %>
     </div>
+
+    <!-- Pagination -->
+    <% if (totalPages > 1) { %>
+    <div class="d-flex justify-content-center align-items-center gap-2 mt-4 flex-wrap">
+      <!-- Prev -->
+      <% if (page > 1) { %>
+      <a href="/siswa?kelas=<%= filterKelas %>&jurusan=<%= filterJurusan %>&cari=<%= filterCari %>&page=<%= page-1 %>"
+         style="padding:8px 16px;border-radius:10px;background:#fff;border:1px solid #e2e8f0;color:#0369a1;font-weight:600;text-decoration:none;font-size:.85rem">
+        ← Sebelumnya
+      </a>
+      <% } %>
+
+      <!-- Nomor halaman -->
+      <% for(var p=Math.max(1,page-2); p<=Math.min(totalPages,page+2); p++) { %>
+      <a href="/siswa?kelas=<%= filterKelas %>&jurusan=<%= filterJurusan %>&cari=<%= filterCari %>&page=<%= p %>"
+         style="padding:8px 14px;border-radius:10px;background:<%= p===page?'#0369a1':'#fff' %>;border:1px solid <%= p===page?'#0369a1':'#e2e8f0' %>;color:<%= p===page?'#fff':'#475569' %>;font-weight:700;text-decoration:none;font-size:.85rem">
+        <%= p %>
+      </a>
+      <% } %>
+
+      <!-- Next -->
+      <% if (page < totalPages) { %>
+      <a href="/siswa?kelas=<%= filterKelas %>&jurusan=<%= filterJurusan %>&cari=<%= filterCari %>&page=<%= page+1 %>"
+         style="padding:8px 16px;border-radius:10px;background:#fff;border:1px solid #e2e8f0;color:#0369a1;font-weight:600;text-decoration:none;font-size:.85rem">
+        Selanjutnya →
+      </a>
+      <% } %>
+
+      <div style="font-size:.8rem;color:#94a3b8;width:100%;text-align:center;margin-top:4px">
+        Halaman <%= page %> dari <%= totalPages %>
+      </div>
+    </div>
+    <% } %>
 
   </div>
 

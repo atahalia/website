@@ -986,6 +986,9 @@ exports.siswaPage = async (req, res) => {
       params.push(`%${filterCari}%`, `%${filterCari}%`);
     }
 
+    const perPage = 37;
+    const page    = Math.max(1, parseInt(req.query.page) || 1);
+
     const [siswa] = await dbSiswa.query(`
       SELECT nis, nisn, nama, kelas, jurusan, jenis_kelamin, foto, status
       FROM siswa ${where}
@@ -1037,12 +1040,16 @@ exports.siswaPage = async (req, res) => {
 
     res.render('frontend/siswa', {
       title: 'Data Siswa – SMKN 1 Kras',
-      siswa,
+      siswa: siswa.slice((page-1)*perPage, page*perPage),
+      totalSiswa: siswa.length,
       kelasList: kelasList.map(r => r.kelas),
       jurusanList: jurusanList.map(r => r.jurusan),
       filterKelas,
       filterJurusan,
       filterCari,
+      page,
+      perPage,
+      totalPages: Math.ceil(siswa.length / perPage),
       stats,
       statsTingkat,
       statsJurusan,

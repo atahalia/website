@@ -218,38 +218,73 @@ const s4Label  = (typeof siteSettings!=='undefined' && siteSettings.stat4_label)
     </div>
 
 ﻿﻿    <!-- ===== BANNER JAM PELAJARAN ===== -->
-    <div id="jam-pelajaran-banner" style="background:linear-gradient(135deg,#1e3a5f 0%,#1a56db 100%);padding:0;overflow:hidden;">
-      <div class="container py-3">
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-          <!-- Kiri: ikon + jam sekarang -->
-          <div class="d-flex align-items-center gap-3">
-            <div style="background:rgba(255,255,255,.15);border-radius:12px;padding:.6rem .9rem;display:flex;align-items:center;gap:.5rem;">
-              <i class="fas fa-clock" style="color:#fbbf24;font-size:1.3rem;"></i>
-              <span id="jp-jam-sekarang" style="color:white;font-size:1.1rem;font-weight:700;font-variant-numeric:tabular-nums;min-width:60px;">--:--:--</span>
+    <div id="jam-pelajaran-banner" style="background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 50%,#1a56db 100%);overflow:hidden;">
+      <div class="container py-0">
+        <!-- Mobile: 2 baris rapi -->
+        <div class="d-flex flex-column d-md-none" style="padding:.75rem 0;gap:.5rem">
+          <!-- Baris 1: Jam + Hari + Status -->
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+              <div style="background:rgba(251,191,36,.2);border-radius:10px;padding:.4rem .7rem;display:flex;align-items:center;gap:.4rem">
+                <i class="fas fa-clock" style="color:#fbbf24;font-size:1rem"></i>
+                <span id="jp-jam-sekarang" style="color:#fff;font-size:1rem;font-weight:800;font-variant-numeric:tabular-nums;min-width:58px">--:--:--</span>
+              </div>
+              <div>
+                <div style="color:rgba(255,255,255,.6);font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;line-height:1">Hari ini</div>
+                <div id="jp-hari-label" style="color:#fff;font-size:.85rem;font-weight:700;line-height:1.2"></div>
+              </div>
             </div>
-            <div>
-              <div style="color:rgba(255,255,255,.7);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600;">Hari ini</div>
-              <div id="jp-hari-label" style="color:white;font-size:.95rem;font-weight:700;"></div>
-            </div>
-          </div>
-          <!-- Tengah: info jam ke -->
-          <div id="jp-info-box" style="flex:1;min-width:220px;text-align:center;">
-            <div id="jp-status-text" style="color:#fbbf24;font-size:1rem;font-weight:800;letter-spacing:.02em;"></div>
-            <div id="jp-detail-text" style="color:rgba(255,255,255,.85);font-size:.82rem;margin-top:.15rem;"></div>
-          </div>
-          <!-- Kanan: toggle senin + progress + countdown -->
-          <div style="text-align:right;min-width:160px;">
-            <!-- Toggle Senin (hanya tampil hari Senin) -->
-            <div id="jp-senin-toggle" style="display:none;margin-bottom:.4rem;">
+            <!-- Toggle Senin -->
+            <div id="jp-senin-toggle" style="display:none">
               <button onclick="jpToggleSenin()" id="jp-btn-toggle"
-                style="background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.35);color:white;border-radius:20px;padding:.2rem .75rem;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .2s;">
+                style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:16px;padding:.2rem .65rem;font-size:.68rem;font-weight:700;cursor:pointer">
                 <i class="fas fa-flag me-1"></i><span id="jp-toggle-label">Ada Upacara</span>
               </button>
             </div>
-            <div style="color:rgba(255,255,255,.7);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600;">Sisa waktu</div>
-            <div id="jp-countdown" style="color:#4ade80;font-size:1.05rem;font-weight:800;font-variant-numeric:tabular-nums;">--:--</div>
-            <div style="background:rgba(255,255,255,.2);border-radius:99px;height:5px;margin-top:.35rem;overflow:hidden;">
-              <div id="jp-progress" style="background:linear-gradient(90deg,#4ade80,#22d3ee);height:100%;border-radius:99px;width:0%;transition:width .5s;"></div>
+          </div>
+          <!-- Baris 2: Status + Countdown -->
+          <div class="d-flex align-items-center justify-content-between">
+            <div style="flex:1">
+              <div id="jp-status-text" style="color:#fbbf24;font-size:.88rem;font-weight:800"></div>
+              <div id="jp-detail-text" style="color:rgba(255,255,255,.8);font-size:.75rem;margin-top:.1rem"></div>
+            </div>
+            <div style="text-align:right">
+              <div style="color:rgba(255,255,255,.6);font-size:.6rem;text-transform:uppercase;letter-spacing:.06em">Sisa waktu</div>
+              <div id="jp-countdown" style="color:#4ade80;font-size:.95rem;font-weight:800;font-variant-numeric:tabular-nums">--:--</div>
+            </div>
+          </div>
+          <!-- Progress bar -->
+          <div style="background:rgba(255,255,255,.15);border-radius:99px;height:4px;overflow:hidden">
+            <div id="jp-progress" style="background:linear-gradient(90deg,#4ade80,#22d3ee);height:100%;border-radius:99px;width:0%;transition:width .5s"></div>
+          </div>
+        </div>
+
+        <!-- Desktop: 1 baris seperti semula -->
+        <div class="d-none d-md-flex align-items-center justify-content-between flex-wrap gap-2 py-3">
+          <div class="d-flex align-items-center gap-3">
+            <div style="background:rgba(255,255,255,.15);border-radius:12px;padding:.6rem .9rem;display:flex;align-items:center;gap:.5rem">
+              <i class="fas fa-clock" style="color:#fbbf24;font-size:1.3rem"></i>
+              <span id="jp-jam-sekarang-d" style="color:white;font-size:1.1rem;font-weight:700;font-variant-numeric:tabular-nums;min-width:60px">--:--:--</span>
+            </div>
+            <div>
+              <div style="color:rgba(255,255,255,.7);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600">Hari ini</div>
+              <div id="jp-hari-label-d" style="color:white;font-size:.95rem;font-weight:700"></div>
+            </div>
+          </div>
+          <div id="jp-info-box" style="flex:1;min-width:220px;text-align:center">
+            <div id="jp-status-text-d" style="color:#fbbf24;font-size:1rem;font-weight:800;letter-spacing:.02em"></div>
+            <div id="jp-detail-text-d" style="color:rgba(255,255,255,.85);font-size:.82rem;margin-top:.15rem"></div>
+          </div>
+          <div style="text-align:right;min-width:160px">
+            <div id="jp-senin-toggle-d" style="display:none;margin-bottom:.4rem">
+              <button onclick="jpToggleSenin()" style="background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.35);color:white;border-radius:20px;padding:.2rem .75rem;font-size:.72rem;font-weight:700;cursor:pointer">
+                <i class="fas fa-flag me-1"></i><span id="jp-toggle-label-d">Ada Upacara</span>
+              </button>
+            </div>
+            <div style="color:rgba(255,255,255,.7);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600">Sisa waktu</div>
+            <div id="jp-countdown-d" style="color:#4ade80;font-size:1.05rem;font-weight:800;font-variant-numeric:tabular-nums">--:--</div>
+            <div style="background:rgba(255,255,255,.2);border-radius:99px;height:5px;margin-top:.35rem;overflow:hidden">
+              <div id="jp-progress-d" style="background:linear-gradient(90deg,#4ade80,#22d3ee);height:100%;border-radius:99px;width:0%;transition:width .5s"></div>
             </div>
           </div>
         </div>
@@ -418,37 +453,56 @@ const s4Label  = (typeof siteSettings!=='undefined' && siteSettings.stat4_label)
 
         document.getElementById('jp-jam-sekarang').textContent =
           pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+        // Sync desktop
+        var jsd = document.getElementById('jp-jam-sekarang-d');
+        if (jsd) jsd.textContent = pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
 
         var hariLabel = NAMA_HARI[hari];
         var toggleEl  = document.getElementById('jp-senin-toggle');
+        var toggleElD = document.getElementById('jp-senin-toggle-d');
         var jadwal;
 
         if (hari === 1) {
           // Senin — tampilkan toggle
-          toggleEl.style.display = 'block';
+          if (toggleEl) toggleEl.style.display = 'block';
+          if (toggleElD) toggleElD.style.display = 'block';
           updateToggleBtn();
           jadwal = JADWAL[isUpacara() ? '1_upacara' : '1_biasa'];
           hariLabel = isUpacara() ? 'Senin (Upacara)' : 'Senin (Tanpa Upacara)';
         } else {
-          toggleEl.style.display = 'none';
+          if (toggleEl) toggleEl.style.display = 'none';
+          if (toggleElD) toggleElD.style.display = 'none';
           jadwal = JADWAL[hari];
         }
 
         document.getElementById('jp-hari-label').textContent = hariLabel;
+        var hld = document.getElementById('jp-hari-label-d');
+        if (hld) hld.textContent = hariLabel;
 
-        var statusEl = document.getElementById('jp-status-text');
-        var detailEl = document.getElementById('jp-detail-text');
-        var cdEl     = document.getElementById('jp-countdown');
-        var progEl   = document.getElementById('jp-progress');
-        var banner   = document.getElementById('jam-pelajaran-banner');
+        var statusEl  = document.getElementById('jp-status-text');
+        var detailEl  = document.getElementById('jp-detail-text');
+        var cdEl      = document.getElementById('jp-countdown');
+        var progEl    = document.getElementById('jp-progress');
+        var statusElD = document.getElementById('jp-status-text-d');
+        var detailElD = document.getElementById('jp-detail-text-d');
+        var cdElD     = document.getElementById('jp-countdown-d');
+        var progElD   = document.getElementById('jp-progress-d');
+        var banner    = document.getElementById('jam-pelajaran-banner');
+
+        function setAll(status, detail, cd, prog, color) {
+          if (statusEl) { statusEl.textContent = status; statusEl.style.color = color; }
+          if (statusElD){ statusElD.textContent = status; statusElD.style.color = color; }
+          if (detailEl) detailEl.textContent = detail;
+          if (detailElD) detailElD.textContent = detail;
+          if (cdEl) cdEl.textContent = cd;
+          if (cdElD) cdElD.textContent = cd;
+          if (progEl) progEl.style.width = prog;
+          if (progElD) progElD.style.width = prog;
+        }
 
         if (!jadwal) {
-          statusEl.textContent = '\uD83C\uDF89 Hari Libur';
-          detailEl.textContent = 'Selamat beristirahat!';
-          cdEl.textContent     = '--:--';
-          progEl.style.width   = '0%';
-          statusEl.style.color = '#4ade80';
-          banner.style.background = 'linear-gradient(135deg,#1e3a5f 0%,#1a56db 100%)';
+          setAll('🎉 Hari Libur', 'Selamat beristirahat!', '--:--', '0%', '#4ade80');
+          banner.style.background = 'linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%)';
           return;
         }
 
@@ -467,33 +521,23 @@ const s4Label  = (typeof siteSettings!=='undefined' && siteSettings.stat4_label)
           var terlewat = menitNow - slot.mulai + now.getSeconds()/60;
           var sisaSec  = slot.akhir*60 - totalSec;
           var pct      = Math.min(100, (terlewat/durasi)*100);
-
-          statusEl.style.color  = slot.istirahat ? '#4ade80' : '#fbbf24';
-          statusEl.textContent  = (slot.istirahat ? '\u2615 ' : '\uD83D\uDCDA ') + slot.label;
-          detailEl.textContent  = menitKeStr(slot.mulai) + ' \u2013 ' + menitKeStr(slot.akhir) +
+          var color    = slot.istirahat ? '#4ade80' : '#fbbf24';
+          var labelStr = (slot.istirahat ? '☕ ' : '📚 ') + slot.label;
+          var detailStr = menitKeStr(slot.mulai) + ' – ' + menitKeStr(slot.akhir) +
             (next ? '  |  Berikutnya: ' + next.label + ' pukul ' + menitKeStr(next.mulai) : '');
-          cdEl.textContent      = pad(sisaSec/60) + ':' + pad(sisaSec%60);
-          progEl.style.width    = pct + '%';
+          setAll(labelStr, detailStr, pad(sisaSec/60)+':'+pad(sisaSec%60), pct+'%', color);
           banner.style.background = slot.istirahat
             ? 'linear-gradient(135deg,#065f46 0%,#059669 100%)'
             : 'linear-gradient(135deg,#1e3a5f 0%,#1a56db 100%)';
 
         } else {
           var first = jadwal[0], last = jadwal[jadwal.length-1];
-          banner.style.background = 'linear-gradient(135deg,#1e3a5f 0%,#1a56db 100%)';
+          banner.style.background = 'linear-gradient(135deg,#0f172a 0%,#1e3a5f 50%,#1a56db 100%)';
           if (menitNow < first.mulai) {
             var sisaMulai = first.mulai*60 - totalSec;
-            statusEl.style.color = '#93c5fd';
-            statusEl.textContent = '\uD83C\uDF05 Belum mulai';
-            detailEl.textContent = 'KBM dimulai pukul ' + menitKeStr(first.mulai);
-            cdEl.textContent     = pad(sisaMulai/60) + ':' + pad(sisaMulai%60);
-            progEl.style.width   = '0%';
+            setAll('🌅 Belum mulai', 'KBM dimulai pukul ' + menitKeStr(first.mulai), pad(sisaMulai/60)+':'+pad(sisaMulai%60), '0%', '#93c5fd');
           } else {
-            statusEl.style.color = '#a3e635';
-            statusEl.textContent = '\uD83C\uDFC1 KBM Selesai';
-            detailEl.textContent = 'Jam pelajaran berakhir pukul ' + menitKeStr(last.akhir);
-            cdEl.textContent     = '00:00';
-            progEl.style.width   = '100%';
+            setAll('🏁 KBM Selesai', 'Jam pelajaran berakhir pukul ' + menitKeStr(last.akhir), '00:00', '100%', '#a3e635');
           }
         }
       }

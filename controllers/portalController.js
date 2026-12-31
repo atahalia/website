@@ -1909,7 +1909,7 @@ exports.fasilitasIndex = async (req, res) => {
     let fotoMap = {};
     if (ids.length) {
       const [fotos] = await db.query(
-        `SELECT * FROM fasilitas_foto WHERE fasilitas_id IN (${ids.map(() => '?').join(',')}) ORDER BY urutan ASC, id ASC`,
+        `SELECT * FROM fasilitas_foto WHERE fasilitas_id IN (${ids.map(() => '?').join(',')}) ORDER BY id DESC`,
         ids
       );
       fotos.forEach(f => {
